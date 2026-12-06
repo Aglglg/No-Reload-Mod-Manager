@@ -13,6 +13,8 @@
 #include <vector>
 #include <set>
 #include <string>
+#include <string_view>
+#include <Windows.h>
 #include <cwctype>
 
 struct Section {
@@ -460,15 +462,23 @@ static void ParseIniKeyValLine(Globals& G, std::wstring* wline, std::wstring* se
 	section_entry->kv_vec.emplace_back(key, val, *wline, *ini_namespace, *full_path, line_index);
 }
 
+static bool TryUtf8ToWide(std::string_view utf8Text, std::wstring& wideText)
+{
+	wideText.clear();
+	if (utf8Text.empty()) return true;
+
+	int wideLength = MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, utf8Text.data(), (int)utf8Text.size(), nullptr, 0);
+	if (wideLength == 0) return false;
+
+	wideText.resize(wideLength);
+	MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, utf8Text.data(), (int)utf8Text.size(), wideText.data(), wideLength);
+	return true;
+}
+
 static void ParseIniBuffer(Globals& G, const char* data, size_t size, const std::wstring* _ini_namespace, std::wstring& full_path)
 {
-	// Use a stringstream to iterate lines without disk I/O
-	std::string content(data, size);
-	std::istringstream stream(content);
-	std::string line;
-
-	// Converter for UTF8 to UTF16
-	std::wstring_convert<std::codecvt_utf8_utf16<wchar_t>> converter;
+	std::string_view content(data, size);
+	size_t lineStart = 0;
 
 	std::wstring wline, section, ini_path;
 
@@ -482,22 +492,23 @@ static void ParseIniBuffer(Globals& G, const char* data, size_t size, const std:
 	bool preamble = true;
 	int line_index = 0;
 
-	while (std::getline(stream, line)) {
+	while (lineStart < content.size()) {
+		// Cut out the next line without copying it
+		size_t lineEnd = content.find('\n', lineStart);
+		if (lineEnd == std::string_view::npos) lineEnd = content.size();
+
+		std::string_view line = content.substr(lineStart, lineEnd - lineStart);
+		lineStart = lineEnd + 1;
+
 		struct LineIndexGuard {
 			int& i;
 			~LineIndexGuard() { ++i; }
 		} guard{ line_index };
 
-		// Convert only the current line to wstring
-		try {
-			wline = converter.from_bytes(line);
-		}
-		catch (...) {
-			// Fallback for malformed UTF8 characters to prevent crash
-			continue;
-		}
+		// Skip lines with malformed UTF-8
+		if (!TryUtf8ToWide(line, wline)) continue;
 
-		size_t first = wline.find_first_not_of(L" \t\r\n"); // Added \r\n for safety
+		size_t first = wline.find_first_not_of(L" \t\r\n");
 		size_t last = wline.find_last_not_of(L" \t\r\n");
 
 		if (first == wline.npos) continue;
