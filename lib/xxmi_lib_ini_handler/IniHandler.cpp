@@ -1557,7 +1557,7 @@ static ResourceFilter* ParseFilterSection(Globals& G, const wchar_t* section_nam
 		filter->is_empty = false;
 
 	filter->match_confidence = GetIniFloat(G, section_name, L"match_confidence", 0.75f, &found);
-	filter->match_confidence = min(max(0.0f, filter->match_confidence), 1.0f);
+	filter->match_confidence = std::min(std::max(0.0f, filter->match_confidence), 1.0f);
 	if (found)
 		filter->is_empty = false;
 

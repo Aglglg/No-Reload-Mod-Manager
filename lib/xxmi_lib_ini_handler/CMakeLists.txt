@@ -30,6 +30,7 @@ target_compile_definitions(xxmi_lib_ini_handler PRIVATE
     XXMILIB_INI_HANDLER_EXPORTS
     PCRE2_CODE_UNIT_WIDTH=8
     PCRE2_STATIC
+    NOMINMAX
 )
 
 if (MSVC)

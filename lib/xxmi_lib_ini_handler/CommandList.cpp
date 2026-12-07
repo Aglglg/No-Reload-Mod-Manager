@@ -1675,7 +1675,7 @@ DEFINE_OPERATOR(exp2_operator, "exp2", exp2(rhs));
 DEFINE_OPERATOR(log_operator, "log", log(rhs));
 DEFINE_OPERATOR(log2_operator, "log2", log2(rhs));
 
-DEFINE_OPERATOR(saturate_operator, "saturate", max(0.0, min(rhs, 1.0)));
+DEFINE_OPERATOR(saturate_operator, "saturate", std::max(0.0f, std::min(rhs, 1.0f)));
 
 DEFINE_OPERATOR(random_operator, "random", random(rhs));
 
