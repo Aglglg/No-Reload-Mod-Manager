@@ -133,6 +133,8 @@ struct IniSection {
 typedef std::map<std::wstring, IniSection, WStringInsensitiveLess> IniSections;
 
 int GetIniInt(Globals& G, const wchar_t* section, const wchar_t* key, int def, bool* found, bool warn = true);
+bool TryParseFloatLiteral(const std::wstring& val, float& out);
+float WcstofWithInfinity(const wchar_t* str, wchar_t** end);
 
 bool ParseBinaryLiterals(const std::wstring& input, size_t start, uint64_t& out, size_t& length);
 
