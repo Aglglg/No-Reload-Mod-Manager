@@ -65,5 +65,5 @@ endif()
 
 # Link PCRE2 
 target_link_libraries(xxmi_lib_ini_handler PRIVATE
-    ${CMAKE_CURRENT_SOURCE_DIR}/pcre2/pcre2-8-64.lib
+    ${CMAKE_CURRENT_SOURCE_DIR}/pcre2/pcre2-8.lib
 )
