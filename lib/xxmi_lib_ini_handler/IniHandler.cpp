@@ -18,7 +18,7 @@
 #include <cwctype>
 
 struct Section {
-	wchar_t* section;
+	const wchar_t* section;
 	bool prefix;
 };
 static Section CommandListSections[] = {
@@ -120,7 +120,7 @@ static const wchar_t* SectionPrefixFromList(const wchar_t* section, Section sect
 		}
 	}
 
-	return false;
+	return nullptr;
 }
 
 static const wchar_t* SectionPrefix(const wchar_t* section)
@@ -133,7 +133,7 @@ static const wchar_t* SectionPrefix(const wchar_t* section)
 	return ret;
 }
 
-static IniSections::iterator prefix_upper_bound(IniSections& sections, std::wstring& prefix)
+static IniSections::iterator prefix_upper_bound(IniSections& sections, const std::wstring& prefix)
 {
 	IniSections::iterator i;
 
@@ -602,7 +602,7 @@ static pcre2_code* glob_to_regex(std::wstring& pattern)
 	return regex;
 }
 
-static std::vector<pcre2_code*> globbing_vector_to_regex(std::vector<std::wstring>& globbing_patterns)
+static std::vector<pcre2_code*> globbing_vector_to_regex(const std::vector<std::wstring>& globbing_patterns)
 {
 	std::vector<pcre2_code*> ret;
 	pcre2_code* regex;
@@ -1615,7 +1615,7 @@ static bool ParseCommandListLine(Globals& G, const wchar_t* ini_section,
 
 static void ParseCommandList(Globals& G, const wchar_t* id,
 	CommandList* pre_command_list, CommandList* post_command_list,
-	wchar_t* whitelist[], bool register_command_lists = true)
+	const wchar_t* whitelist[], bool register_command_lists = true)
 {
 	IniSectionVector* section = NULL;
 	IniSectionVector::iterator entry;
@@ -1802,7 +1802,7 @@ static void ParseConstantsSection(Globals& G)
 	section->erase(section->begin() + write_index, section->end());
 }
 
-wchar_t* ShaderOverrideIniKeys[] = {
+const wchar_t* ShaderOverrideIniKeys[] = {
 	L"hash",
 	L"allow_duplicate_hash",
 	L"depth_filter",
@@ -1857,7 +1857,7 @@ static std::vector<std::wstring> split_string(const std::wstring* str, wchar_t s
 	return list;
 }
 
-wchar_t* ShaderRegexIniKeys[] = {
+const wchar_t* ShaderRegexIniKeys[] = {
 	L"shader_model",
 	L"temps",
 	L"filter_index",
@@ -1997,7 +1997,7 @@ static void ParseShaderRegexSections(Globals& G)
 	L"match_index_count", \
 	L"match_instance_count"
 
-wchar_t* TextureOverrideIniKeys[] = {
+const wchar_t* TextureOverrideIniKeys[] = {
 	L"hash",
 	L"format",
 	L"width",
@@ -2017,7 +2017,7 @@ wchar_t* TextureOverrideIniKeys[] = {
 	NULL
 };
 
-wchar_t* TextureOverrideFuzzyMatchesIniKeys[] = {
+const wchar_t* TextureOverrideFuzzyMatchesIniKeys[] = {
 	TEXTURE_OVERRIDE_FUZZY_MATCHES,
 	NULL
 };
@@ -2182,7 +2182,7 @@ static void RegisterPresetKeyBindings(Globals& G)
 	}
 }
 
-wchar_t* CustomShaderIniKeys[] = {
+const wchar_t* CustomShaderIniKeys[] = {
 	L"vs", L"hs", L"ds", L"gs", L"ps", L"cs",
 	L"max_executions_per_frame", L"flags",
 	L"blend", L"alpha", L"mask",

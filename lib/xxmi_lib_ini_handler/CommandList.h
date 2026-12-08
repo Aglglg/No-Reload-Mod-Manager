@@ -76,7 +76,7 @@ public:
 	void clear();
 
 	CommandList* ResolveCommandList();
-	bool CommandList::noop();
+	bool noop();
 
 	CommandList() :
 		post(false),

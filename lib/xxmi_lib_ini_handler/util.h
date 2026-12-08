@@ -18,7 +18,7 @@ static int _autoicmp(const char* s1, const char* s2)
 }
 
 template <class T1, class T2>
-static T2 lookup_enum_val(struct EnumName_t<T1, T2>* enum_names, T1 name, T2 default_value, bool* found = NULL)
+static T2 lookup_enum_val(struct EnumName_t<T1, T2>* enum_names, T1 name, T2 def, bool* found = NULL)
 {
 	for (; enum_names->name; enum_names++) {
 		if (!_autoicmp(name, enum_names->name)) {
@@ -31,11 +31,11 @@ static T2 lookup_enum_val(struct EnumName_t<T1, T2>* enum_names, T1 name, T2 def
 	if (found)
 		*found = false;
 
-	return default_value;
+	return def;
 }
 
 template <class T1, class T2>
-static T2 lookup_enum_val(struct EnumName_t<T1, T2>* enum_names, T1 name, size_t len, T2 default, bool* found = NULL)
+static T2 lookup_enum_val(struct EnumName_t<T1, T2>* enum_names, T1 name, size_t len, T2 def, bool* found = NULL)
 {
 	for (; enum_names->name; enum_names++) {
 		if (!_wcsnicmp(name, enum_names->name, len)) {
@@ -48,7 +48,7 @@ static T2 lookup_enum_val(struct EnumName_t<T1, T2>* enum_names, T1 name, size_t
 	if (found)
 		*found = false;
 
-	return default;
+	return def;
 }
 
 template <class T1, class T2>
@@ -140,7 +140,7 @@ static bool ParseIniParamName(const wchar_t* name, int* idx)
 }
 
 // http://msdn.microsoft.com/en-us/library/windows/desktop/bb173059(v=vs.85).aspx
-static char* DXGIFormats[] = {
+static const char* DXGIFormats[] = {
 	"UNKNOWN",
 	"R32G32B32A32_TYPELESS",
 	"R32G32B32A32_FLOAT",

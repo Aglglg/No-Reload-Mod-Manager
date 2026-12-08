@@ -1312,6 +1312,10 @@ static void tokenise(Globals& G, const std::wstring* expression, CommandListSynt
 		remain = expr.substr(pos);
 
 		bool matched = false;
+		bool has_variable_prefix;
+		bool has_prefix;
+		size_t len;
+		size_t len_target;
 
 		// Operators:
 		for (i = 0; i < ARRAYSIZE(operator_tokens); i++)
@@ -1367,20 +1371,20 @@ static void tokenise(Globals& G, const std::wstring* expression, CommandListSynt
 			// - Must tokenise subtraction operation first.
 			// - Static optimisation will merge unary negation.
 			// - Special literals (inf, nan, etc) are being parsed last.
-			size_t len = remain.size();
+			size_t float_len = remain.size();
 
-			if (operand->parse_float(&remain, ini_namespace, scope, len))
+			if (operand->parse_float(&remain, ini_namespace, scope, float_len))
 			{
-				token = remain.substr(0, len);
+				token = remain.substr(0, float_len);
 				//LogDebug("      Float: \"%S\"\n", token.c_str());
-				pos += len;
+				pos += float_len;
 				goto import_operand;
 			}
 
 			throw CommandListSyntaxError(L"Float not recognized: " + remain, friendly_pos);
 		}
 
-		bool has_variable_prefix = remain[0] == L'$';
+		has_variable_prefix = remain[0] == L'$';
 
 		// Variable
 		if (has_variable_prefix)
@@ -1391,32 +1395,32 @@ static void tokenise(Globals& G, const std::wstring* expression, CommandListSynt
 			{
 				// More loose pool variable identifier match with hyphens, brackets and UTF-8.
 				// Allows strings like `$Pool\path like\namespace\chars_UTF-8[$index]`.
-				size_t len_target = FindResourceCopyTargetTokenEnd(remain, 1);
+				size_t pool_len = FindResourceCopyTargetTokenEnd(remain, 1);
 
-				if (len_target)
+				if (pool_len)
 				{
-					token = remain.substr(0, len_target);
+					token = remain.substr(0, pool_len);
 
 					// Parse pool variable.
 					if (operand->parse_target(G, &token, ini_namespace, scope))
 					{
 						//LogDebugW(L"      ResourceCopyTarget: \"%ls\"\n", token.c_str());
-						pos += len_target;
+						pos += pool_len;
 						goto import_operand;
 					}
 				}
 			}
 
-			size_t len = FindVariableTokenEnd(remain, 1);
+			size_t var_len = FindVariableTokenEnd(remain, 1);
 
-			if (len)
+			if (var_len)
 			{
-				token = remain.substr(0, len);
+				token = remain.substr(0, var_len);
 
 				if (operand->parse_variable(G, &token, ini_namespace, scope))
 				{
 					//LogDebug("      Variable: \"%S\"\n", token.c_str());
-					pos += len;
+					pos += var_len;
 					goto import_operand;
 				}
 			}
@@ -1424,9 +1428,9 @@ static void tokenise(Globals& G, const std::wstring* expression, CommandListSynt
 			throw CommandListSyntaxError(L"Variable not recognized: " + remain, friendly_pos);
 		}
 
-		bool has_prefix = has_variable_prefix || remain[0] == L'@' || remain[0] == L'#';
+		has_prefix = has_variable_prefix || remain[0] == L'@' || remain[0] == L'#';
 
-		size_t len = 0;
+		len = 0;
 
 		// Other Tokens
 		if (!has_prefix)
@@ -1486,7 +1490,7 @@ static void tokenise(Globals& G, const std::wstring* expression, CommandListSynt
 
 		// More loose match with hyphens, brackets and UTF-8.
 		// Allows strings like `Pool\path like\namespace\chars_UTF-8[$index]->Call($PoolFoo[$index], 1)`.
-		size_t len_target = FindResourceCopyTargetTokenEnd(remain, has_prefix ? 1 : 0);
+		len_target = FindResourceCopyTargetTokenEnd(remain, has_prefix ? 1 : 0);
 		if (len_target)
 		{
 			token = remain.substr(0, len_target);
