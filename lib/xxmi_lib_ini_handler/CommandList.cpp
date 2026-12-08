@@ -747,7 +747,7 @@ bool CommandArgumentReader::GetToken(std::wstring* token, PeekMode mode)
 template <typename T>
 bool CommandArgumentReader::GetEnum(const EnumName_t<const wchar_t*, T>* names, T invalid, T* out)
 {
-	wstring token;
+	std::wstring token;
 
 	if (!PeekToken(&token))
 		return false;

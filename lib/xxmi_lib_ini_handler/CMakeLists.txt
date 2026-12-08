@@ -11,7 +11,7 @@ add_library(xxmi_lib_ini_handler SHARED
 
 # Standard and Properties
 set_target_properties(xxmi_lib_ini_handler PROPERTIES
-    CXX_STANDARD 17
+    CXX_STANDARD 20
     CXX_STANDARD_REQUIRED YES
     CXX_EXTENSIONS NO
     # Let CMake handle LTCG/GL safely if supported
