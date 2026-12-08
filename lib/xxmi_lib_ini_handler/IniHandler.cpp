@@ -6,7 +6,6 @@
 #include <algorithm>
 #include <fstream>
 #include <sstream>
-#include <codecvt>
 #include <windows.h>
 #include <unordered_set>
 #include <pcre2.h>
@@ -1363,7 +1362,7 @@ static void ParsePersistentSettings(Globals& G)
 
 static CustomResource* ParseResourceSection(Globals& G, const wchar_t* section_name, const wchar_t* resource_id_suffix)
 {
-	wchar_t setting[MAX_PATH];
+	//wchar_t setting[MAX_PATH];
 
 	std::wstring resource_id(section_name);
 	if (resource_id_suffix != nullptr) {

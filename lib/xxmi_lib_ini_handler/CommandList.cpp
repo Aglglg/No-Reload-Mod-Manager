@@ -1597,7 +1597,7 @@ public: \
 		) : CommandListOperator(lhs, t, rhs) \
 	{} \
 	static const wchar_t* pattern() { return L##operator_pattern; } \
-	float evaluate(float lhs, float rhs) override { return (fn); } \
+	float evaluate(float lhs, float rhs) override { return (float)(fn); } \
 }; \
 static CommandListOperatorFactory<name##T> name;
 
@@ -2432,8 +2432,8 @@ bool ParseCommandListVariableAssignment(Globals& G, const wchar_t* section,
 	{
 		if (loading_user_config)
 		{
-			float value;
-			size_t len;
+			/*float value;
+			size_t len;*/
 			//if (ParseFloatToken(*val, value, len))
 				//RegisterUnknownSetting(name.c_str(), value);
 		}
@@ -3271,7 +3271,7 @@ IniParserResult ResourceCopyTarget::ParseTargetPipelineSlot(Globals& G, const wc
 		ResourceCopyTargetType type;
 		bool source_only;
 		bool parse_shader = false;
-		int max_slot_count = 0;
+		unsigned max_slot_count = 0;
 	};
 
 	static constexpr TargetInfo targets[] = {
