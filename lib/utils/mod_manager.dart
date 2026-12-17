@@ -61,7 +61,7 @@ Future<List<ModGroupData>> refreshModData(Directory managedDir) async {
         realIndex: group.$2,
         previousSelectedModOnGroup: await getSelectedModInGroup(
           group.$1,
-          modsInGroup.length,
+          group.$2,
         ),
       );
     }),
@@ -69,8 +69,7 @@ Future<List<ModGroupData>> refreshModData(Directory managedDir) async {
   return results;
 }
 
-//////////////////////////
-
+/// Return path and groupIndex
 Future<List<(String, int)>> getGroupFolders(
   String modsPath, {
   bool shouldThrowOnError = false,
@@ -155,7 +154,7 @@ Future<void> _addGroupToRiverpod(
       ),
     ],
     realIndex: index + 1,
-    previousSelectedModOnGroup: 0,
+    previousSelectedModOnGroup: {},
   );
 
   // Add the new group at the specified index
@@ -191,37 +190,74 @@ Future<String> getGroupName(String groupPath) async {
   }
 }
 
-Future<int> getSelectedModInGroup(
+final RegExp _maskLinePattern = RegExp(r'^\$\\mm\\g[^\\]+\\m(\d+)\s*=\s*(\d+)\s*$', caseSensitive: false);
+
+/// Returns a map of maskId &value.
+Map<int, int> _readMaskValues(List<String> lines) {
+  final Map<int, int> maskValues = {};
+
+  for (final line in lines) {
+    final match = _maskLinePattern.firstMatch(line.trim());
+    if (match == null) continue;
+
+    final maskId = int.parse(match.group(1)!);
+    final value = int.parse(match.group(2)!);
+
+    if (maskId < 0 || maskId > 20) continue; // only mask ids 0-20
+
+    maskValues[maskId] = value;
+  }
+
+  return maskValues;
+}
+
+/// Get active slots in a mask
+/// 0,13 = 0,2,3
+/// 2,13 = 48,50,51
+Set<int> _decodeMask(int maskId, int maskValue) {
+  final activeSlots = <int>{};
+
+  for (var bit = 0; bit < _bitsPerMask; bit++) {
+    final bitIsOn = (maskValue & (1 << bit)) != 0;
+    if (bitIsOn) {
+      activeSlots.add(maskId * _bitsPerMask + bit);
+    }
+  }
+
+  return activeSlots;
+}
+
+Future<Set<int>> getSelectedModInGroup(
   String groupPath,
-  int modsInGroupLength,
+  int groupIndex,
 ) async {
+  //TODO: TURN THE VALUE WRITTEN INTO LIST INT (i.e 14 = 2,4,8)
+  //$\mm\g1\m0 = 12
   try {
-    final fileSelectedIndex = File(p.join(groupPath, 'selectedindex'));
+    final fileSelectedIndex = File(p.join(groupPath, 'selectedmods.ini'));
 
     if (await fileSelectedIndex.exists()) {
-      int? result = int.tryParse(
-        await forceReadAsStringUtf8(fileSelectedIndex),
-      );
-      if (result != null) {
-        if (_hasIndex(result, modsInGroupLength)) {
-          return result;
-        } else {
-          return 0;
-        }
-      } else {
-        return 0;
+        //Just be direct here, and look for specified line immediately, no need to check whether it's in Constants section or not
+        Set<int> selectedMods = {};
+      final maskValues = _readMaskValues(await forceReadAsLinesUtf8(fileSelectedIndex));
+      for (var e in maskValues.entries) {
+        final selectedModsInMask = _decodeMask(e.key, e.value);
+        selectedMods.addAll(selectedModsInMask);
       }
+      print("TEST: GET SELECTED mods in group_$groupIndex is ${selectedMods.join(', ')}");
+      return selectedMods;
     } else {
-      String? watchedPath = DynamicDirectoryWatcher.watcher?.path;
-      DynamicDirectoryWatcher.stop();
-      await fileSelectedIndex.writeAsString("0");
-      if (watchedPath != null) {
-        DynamicDirectoryWatcher.watch(watchedPath);
-      }
-      return 0;
+      // TODO: DO I NEED TO WRITE IT IF NOTHING IS THERE YET?
+      // String? watchedPath = DynamicDirectoryWatcher.watcher?.path;
+      // DynamicDirectoryWatcher.stop();
+      // await fileSelectedIndex.writeAsString("0");
+      // if (watchedPath != null) {
+      //   DynamicDirectoryWatcher.watch(watchedPath);
+      // }
+      return {};
     }
   } catch (_) {
-    return 0;
+    return {};
   }
 }
 
@@ -729,10 +765,35 @@ Future<String> getModName(String modPath) async {
   }
 }
 
+const int _maskCount = 21;   // mask ids 0-20
+const int _bitsPerMask = 24; // how many mods one mask holds
+
+/// Builds the ini text. Each mask is a bit field: bit N = 1 means that mod is on.
+String buildSelectedModsIni(int groupRealIndex, Iterable<int> selectedMods) {
+  final masks = List<int>.filled(_maskCount, 0);
+
+  for (final modIndex in selectedMods) {
+    final maskId = modIndex ~/ _bitsPerMask;
+    if (maskId >= _maskCount) continue; // too many mods, no mask for it
+
+    final bitPosition = modIndex % _bitsPerMask;
+    masks[maskId] |= 1 << bitPosition;
+  }
+
+  final text = StringBuffer('[Constants]\n');
+  for (var maskId = 0; maskId < _maskCount; maskId++) {
+    if (masks[maskId] == 0) continue; // nothing selected in this mask
+    text.writeln('\$\\mm\\g$groupRealIndex\\m$maskId = ${masks[maskId]}');
+  }
+  return text.toString();
+}
+
 Future<void> setSelectedModIndex(
+  bool turnOn,
   WidgetRef ref,
-  int index,
-  String groupPath,
+  int modRealIndex,
+  int groupRealIndex,
+  String groupPath
 ) async {
   String? watchedPath = DynamicDirectoryWatcher.watcher?.path;
   DynamicDirectoryWatcher.stop();
@@ -740,7 +801,11 @@ Future<void> setSelectedModIndex(
 
   final updatedGroups =
       currentGroups.map((group) {
-        if (group.groupPath == groupPath) {
+        if (group.realIndex == groupRealIndex) {
+          print("TEST: SET, BEFORE update selected mods: ${group.previousSelectedModOnGroup.join(', ')}");
+          //remove index 0 here to automatically deselect "None", if any of the mod is selected
+          group.previousSelectedModOnGroup.remove(0);
+          turnOn ? group.previousSelectedModOnGroup.add(modRealIndex) : group.previousSelectedModOnGroup.remove(modRealIndex);
           return ModGroupData(
             groupPath: group.groupPath,
             iconPath: group.iconPath,
@@ -748,7 +813,7 @@ Future<void> setSelectedModIndex(
             favoriteDateTime: group.favoriteDateTime,
             modsInGroup: group.modsInGroup,
             realIndex: group.realIndex,
-            previousSelectedModOnGroup: index,
+            previousSelectedModOnGroup: group.previousSelectedModOnGroup.isEmpty || modRealIndex == 0 ? {0} : group.previousSelectedModOnGroup,
           );
         }
         return group;
@@ -756,9 +821,12 @@ Future<void> setSelectedModIndex(
 
   ref.read(modGroupDataProvider.notifier).state = updatedGroups;
 
+final selectedMods = updatedGroups.firstWhere((group) => group.realIndex == groupRealIndex,).previousSelectedModOnGroup;
+          print("TEST: SET, AFTER update selected mods: ${selectedMods.join(', ')}");
+
   try {
-    final fileSelectedIndex = File(p.join(groupPath, 'selectedindex'));
-    await fileSelectedIndex.writeAsString(index.toString());
+    final fileSelectedIndex = File(p.join(groupPath, 'selectedmods.ini'));
+    await fileSelectedIndex.writeAsString(buildSelectedModsIni(groupRealIndex, selectedMods),);
   } catch (_) {}
   if (watchedPath != null) {
     DynamicDirectoryWatcher.watch(watchedPath);
@@ -1238,7 +1306,7 @@ Future<List<TextSpan>> updateModData(
       for (final entry in groupAndModsPair.entries)
         () async {
           final (groupPath, groupIndex) = entry.key;
-          final modDatas = entry.value;
+          final modsData = entry.value;
 
           await _deleteGroupIniFiles(
             groupPath,
@@ -1248,6 +1316,7 @@ Future<List<TextSpan>> updateModData(
           await _createGroupIni(
             groupPath,
             groupIndex,
+            modsData.length,
             operationLogs,
             errorShouldTryAgain,
           );
@@ -1259,16 +1328,16 @@ Future<List<TextSpan>> updateModData(
           // }
 
           await Future.wait([
-            for (var j = 0; j < modDatas.length; j++)
+            for (var j = 0; j < modsData.length; j++)
               if (j != 0 &&
                   !p
-                      .basename(modDatas[j].modPath)
+                      .basename(modsData[j].modPath)
                       .toLowerCase()
                       .startsWith('disabled'))
                 _manageMod(
-                  modDatas[j].modPath,
+                  modsData[j].modPath,
                   'group_$groupIndex',
-                  modDatas[j].realIndex,
+                  modsData[j].realIndex,
                   groupIndex,
                   operationLogs,
                   errorReport,
@@ -2154,9 +2223,52 @@ Future<void> _deleteGroupIniFiles(
   }
 }
 
+String _buildMaskVariableDefinition(int totalModsInGroup)
+{
+  // 501 / 24 = 20 + 1 = 21 => 0-20
+  // 3 / 24 = 0 + 1 = 1 => 0
+  int maskNeeded = ((totalModsInGroup / _bitsPerMask).floor() + 1).clamp(0, _maskCount);
+
+  final text = StringBuffer();
+  for (var i = 0; i < maskNeeded; i++) {
+    text.writeln("global \$m$i");
+  }
+
+  return text.toString();
+}
+
+String _buildLocalMaskVariableCalculation(int totalModsInGroup)
+{
+  // 501 / 24 = 20 + 1 = 21 => 0-20
+  // 3 / 24 = 0 + 1 = 1 => 0
+  int maskNeeded = ((totalModsInGroup / _bitsPerMask).floor() + 1).clamp(0, _maskCount);
+
+  final text = StringBuffer();
+  for (var i = 0; i < maskNeeded; i++) {
+    text.writeln("\$mask_value = \$mask_value + \$m$i * (\$mask_id == $i)");
+  }
+
+  return text.toString();
+}
+
+String _buildMaskVariableCalculation(int totalModsInGroup)
+{
+  // 501 / 24 = 20 + 1 = 21 => 0-20
+  // 3 / 24 = 0 + 1 = 1 => 0
+  int maskNeeded = ((totalModsInGroup / _bitsPerMask).floor() + 1).clamp(0, _maskCount);
+
+  final text = StringBuffer();
+  for (var i = 0; i < maskNeeded; i++) {
+    text.writeln("\$m$i = \$m$i + \$delta * (\$mask_id == $i)");
+  }
+
+  return text.toString();
+}
+
 Future<void> _createGroupIni(
   String groupFullPath,
   int groupIndex,
+  int totalModsInGroup,
   List<TextSpan> operationLogs,
   Ref<bool> errorShouldTryAgain,
 ) async {
@@ -2167,8 +2279,14 @@ Future<void> _createGroupIni(
 
   // Replace placeholders
   final modifiedTemplate = template
+      // namespace = aglg_mm\{gx}
+      .replaceAll("{gx}", "g$groupIndex")
+      // global $gid = {x}
       .replaceAll("{x}", "$groupIndex")
-      .replaceAll("{group_x}", p.basename(groupFullPath));
+      // global $m{x}
+      .replaceAll(r"{global $mx}", _buildMaskVariableDefinition(totalModsInGroup))
+      .replaceAll(r"{$mask_value = $mask_value + $mx * ($mask_id == x)}", _buildLocalMaskVariableCalculation(totalModsInGroup))
+      .replaceAll(r"{$mx = $mx + $delta * ($mask_id == x)}", _buildMaskVariableCalculation(totalModsInGroup));
 
   // Create the .ini file
   final filePath = p.join(groupFullPath, 'group_$groupIndex.ini');

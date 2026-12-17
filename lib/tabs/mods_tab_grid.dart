@@ -228,11 +228,13 @@ class _ModAreaGridState extends ConsumerState<ModAreaGrid>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _scrollToItem(widget.currentGroupData.previousSelectedModOnGroup);
+      if(widget.currentGroupData.previousSelectedModOnGroup.isEmpty) return;
+      _scrollToItem(widget.currentGroupData.previousSelectedModOnGroup.last);
     });
     ref.listenManual(currentGroupIndexProvider, (previous, next) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        _scrollToItem(widget.currentGroupData.previousSelectedModOnGroup);
+      if(widget.currentGroupData.previousSelectedModOnGroup.isEmpty) return;
+        _scrollToItem(widget.currentGroupData.previousSelectedModOnGroup.last);
       });
     });
     ModNavigationListener.addListener(this);
@@ -316,7 +318,12 @@ class _ModAreaGridState extends ConsumerState<ModAreaGrid>
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     ...rows[rowIndex].map(
-                      (modData) => Padding(
+                      (modData)
+                      {
+                        bool isSelected =  widget
+                                  .currentGroupData
+                                  .previousSelectedModOnGroup.contains(modData.value.realIndex);
+                        return Padding(
                         padding: EdgeInsets.only(right: 8 * sss),
                         child: ModContainer(
                           itemHeight: 217.8 * sss,
@@ -328,16 +335,15 @@ class _ModAreaGridState extends ConsumerState<ModAreaGrid>
                             unawaited(
                               simulateKeySelectMod(
                                 widget.currentGroupData.realIndex,
-                                widget
-                                    .currentGroupData
-                                    .modsInGroup[modData.key]
-                                    .realIndex,
+                                modData.value.realIndex,
                               ),
                             );
                             unawaited(
                               setSelectedModIndex(
+                                !isSelected,
                                 ref,
-                                modData.key,
+                                modData.value.realIndex,
+                                widget.currentGroupData.realIndex,
                                 widget.currentGroupData.groupPath,
                               ),
                             );
@@ -345,13 +351,10 @@ class _ModAreaGridState extends ConsumerState<ModAreaGrid>
                           onTap: () {},
                           index: modData.key,
                           isSelected:
-                              widget
-                                  .currentGroupData
-                                  .previousSelectedModOnGroup ==
-                              modData.key,
+                             isSelected,
                           currentGroupData: widget.currentGroupData,
                         ),
-                      ),
+                    );}
                     ),
                     ...List.generate(
                       ghostCount,

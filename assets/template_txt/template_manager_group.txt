@@ -1,12 +1,12 @@
-;revision_4
-namespace = modmanageragl\group_manager
+;revision_5
+namespace = aglg_mm\gm
 
 [Constants]
-global $active_group_id = 0
+global $gid = 0
 
 [KeyGroup]
 key = VK_CLEAR VK_SPACE
 run = CommandListGroup
 
 [CommandListGroup]
-$active_group_id = cursor_screen_y
+$gid = cursor_screen_y

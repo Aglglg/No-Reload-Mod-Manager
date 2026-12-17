@@ -1,19 +1,35 @@
-;revision_4
-;dynamic
-;e.g: group_1
-namespace = modmanageragl\{group_x}
+;revision_5
+namespace = aglg_mm\{gx}
 
 [Constants]
-persist global $active_slot = 0
-;dynamic
-;e.g: group_1 that means group_id = 1
-global $group_id = {x}
+global $gid = {x}
+global $want_on = 1
+{global $mx}
 
-;KEYS
-[KeyMod]
-condition = $group_id == $\modmanageragl\group_manager\active_group_id
+[KeyModOn]
+condition = $gid == $\aglg_mm\gm\gid
 key = VK_CLEAR VK_RETURN
+$want_on = 1
+run = CommandListMod
+
+[KeyModOff]
+condition = $gid == $\aglg_mm\gm\gid
+key = VK_CLEAR VK_BACK
+$want_on = 0
 run = CommandListMod
 
 [CommandListMod]
-$active_slot = cursor_screen_x
+local $mask_id = cursor_screen_x
+local $worth = 2 ** cursor_screen_y
+
+; copy the selected mask (one line per mask in use)
+local $mask_value = 0
+{$mask_value = $mask_value + $mx * ($mask_id == x)}
+
+; is this slot currently on? 1 = yes, 0 = no
+local $is_on = ($mask_value % ($worth * 2)) >= $worth
+
+; change anything only if current state differs from wanted state
+local $delta = (2 * $want_on - 1) * $worth * ($is_on != $want_on)
+
+{$mx = $mx + $delta * ($mask_id == x)}

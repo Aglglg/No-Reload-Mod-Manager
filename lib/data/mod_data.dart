@@ -5,7 +5,7 @@ class ModGroupData {
   final DateTime? favoriteDateTime;
   final List<ModData> modsInGroup;
   final int realIndex;
-  final int previousSelectedModOnGroup;
+  final Set<int> previousSelectedModOnGroup;
 
   ModGroupData({
     required this.groupPath,

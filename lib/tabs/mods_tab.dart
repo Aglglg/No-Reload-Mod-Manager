@@ -70,16 +70,19 @@ class _TabModsState extends ConsumerState<TabMods> with WindowListener {
     int layoutMode = ref.watch(layoutModeProvider);
     if (layoutMode == 0) {
       if (ref.watch(isCarouselProvider)) {
-        return TabModsCarousel();
+        // return TabModsCarousel();
+        return TabModsGrid();
       } else {
         return TabModsGrid();
       }
     } else if (layoutMode == 1) {
-      return TabModsCarousel();
+      // return TabModsCarousel();
+      return TabModsGrid();
     } else if (layoutMode == 2) {
       return TabModsGrid();
     } else {
-      return TabModsCarousel();
+      return TabModsGrid();
+      // return TabModsCarousel();
     }
   }
 }
@@ -932,11 +935,11 @@ class _ModContainerState extends ConsumerState<ModContainer>
                   ),
               ],
               child: GestureDetector(
-                onDoubleTap:
+                onTap:
                     widget.isCentered || widget.isGrid
                         ? widget.onSelected
-                        : null,
-                onTap: widget.onTap,
+                        : widget.onSelected,
+                // onTap: widget.onTap,
                 child: MouseRegion(
                   cursor: SystemMouseCursors.click,
                   onEnter:
