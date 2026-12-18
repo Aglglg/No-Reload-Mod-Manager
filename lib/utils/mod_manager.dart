@@ -2318,6 +2318,22 @@ String _buildMaskVariableCalculation(int totalModsInGroup) {
   return text.toString();
 }
 
+String _buildMaskVariableTurnOffAll(int totalModsInGroup) {
+  // 501 / 24 = 20 + 1 = 21 => 0-20
+  // 3 / 24 = 0 + 1 = 1 => 0
+  int maskNeeded = ((totalModsInGroup / bitsPerMask).floor() + 1).clamp(
+    0,
+    maskCount,
+  );
+
+  final text = StringBuffer();
+  for (var i = 0; i < maskNeeded; i++) {
+    text.writeln("\$m$i = ${i == 0 ? 1 : 0}");
+  }
+
+  return text.toString();
+}
+
 Future<void> _createGroupIni(
   String groupFullPath,
   int groupIndex,
@@ -2348,7 +2364,8 @@ Future<void> _createGroupIni(
       .replaceAll(
         r"{$mx = $mx + $delta * ($mask_id == x)}",
         _buildMaskVariableCalculation(totalModsInGroup),
-      );
+      )
+      .replaceAll(r"{$mx = 0}", _buildMaskVariableTurnOffAll(totalModsInGroup));
 
   // Create the .ini file
   final filePath = p.join(groupFullPath, 'group_$groupIndex.ini');

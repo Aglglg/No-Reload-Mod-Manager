@@ -3,18 +3,29 @@ namespace = aglg_mm\{gx}
 
 [Constants]
 global $gid = {x}
-global $want_on = 1
+global $want_on
 {global $mx}
 
 [KeyModOn]
 condition = $gid == $\aglg_mm\gm\gid
 key = VK_CLEAR VK_RETURN
-$want_on = 1
-run = CommandListMod
+run = CommandListOn
 
 [KeyModOff]
 condition = $gid == $\aglg_mm\gm\gid
 key = VK_CLEAR VK_BACK
+run = CommandListOff
+
+[KeyModAllOff]
+condition = $gid == $\aglg_mm\gm\gid
+key = VK_CLEAR VK_DELETE
+run = CommandListAllOff
+
+[CommandListOn]
+$want_on = 1
+run = CommandListMod
+
+[CommandListOff]
 $want_on = 0
 run = CommandListMod
 
@@ -33,3 +44,6 @@ local $is_on = ($mask_value % ($worth * 2)) >= $worth
 local $delta = (2 * $want_on - 1) * $worth * ($is_on != $want_on)
 
 {$mx = $mx + $delta * ($mask_id == x)}
+
+[CommandListAllOff]
+{$mx = 0}

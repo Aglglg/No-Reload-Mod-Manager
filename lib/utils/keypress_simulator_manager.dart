@@ -14,6 +14,7 @@ Future<void> simulateKeySelectMod(
   int realGroupIndex,
   int realModIndex,
   bool turnOn,
+  bool lastActiveMod,
 ) async {
   await simulateKeyDown(VK_CLEAR);
 
@@ -25,7 +26,11 @@ Future<void> simulateKeySelectMod(
   final int modBitIndex = realModIndex % bitsPerMask;
 
   await _simulateSelectGroupMod(
-    turnOn ? VK_RETURN : VK_BACK,
+    realModIndex == 0 || (lastActiveMod && !turnOn)
+        ? VK_DELETE
+        : turnOn
+        ? VK_RETURN
+        : VK_BACK,
     modMaskIndex,
     modBitIndex,
   );

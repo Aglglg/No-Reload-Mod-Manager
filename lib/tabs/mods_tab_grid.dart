@@ -318,10 +318,21 @@ class _ModAreaGridState extends ConsumerState<ModAreaGrid>
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     ...rows[rowIndex].map((modData) {
-                      bool isSelected = widget
-                          .currentGroupData
-                          .previousSelectedModOnGroup
-                          .contains(modData.value.realIndex);
+                      bool isSelected =
+                          widget.currentGroupData.previousSelectedModOnGroup
+                              .contains(modData.value.realIndex) ||
+                          (modData.value.realIndex == 0 &&
+                              widget
+                                  .currentGroupData
+                                  .previousSelectedModOnGroup
+                                  .isEmpty);
+                      bool lastActiveMod =
+                          widget
+                                  .currentGroupData
+                                  .previousSelectedModOnGroup
+                                  .length ==
+                              1 &&
+                          isSelected;
                       return Padding(
                         padding: EdgeInsets.only(right: 8 * sss),
                         child: ModContainer(
@@ -336,6 +347,7 @@ class _ModAreaGridState extends ConsumerState<ModAreaGrid>
                                 widget.currentGroupData.realIndex,
                                 modData.value.realIndex,
                                 !isSelected,
+                                lastActiveMod,
                               ),
                             );
                             unawaited(
