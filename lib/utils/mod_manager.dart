@@ -192,7 +192,7 @@ Future<String> getGroupName(String groupPath) async {
 }
 
 final RegExp _maskLinePattern = RegExp(
-  r'^\$\\mm\\g[^\\]+\\m(\d+)\s*=\s*(\d+)\s*$',
+  r'^\$\\aglg_mm\\g[^\\]+\\m(\d+)\s*=\s*(\d+)\s*$',
   caseSensitive: false,
 );
 
@@ -232,8 +232,6 @@ Set<int> _decodeMask(int maskId, int maskValue) {
 }
 
 Future<Set<int>> getSelectedModInGroup(String groupPath, int groupIndex) async {
-  //TODO: TURN THE VALUE WRITTEN INTO LIST INT (i.e 14 = 2,4,8)
-  //$\mm\g1\m0 = 12
   try {
     final fileSelectedIndex = File(p.join(groupPath, 'selectedmods.ini'));
 
@@ -788,7 +786,7 @@ String buildSelectedModsIni(int groupRealIndex, Iterable<int> selectedMods) {
   final text = StringBuffer('[Constants]\n');
   for (var maskId = 0; maskId < maskCount; maskId++) {
     if (masks[maskId] == 0) continue; // nothing selected in this mask
-    text.writeln('\$\\mm\\g$groupRealIndex\\m$maskId = ${masks[maskId]}');
+    text.writeln('\$\\aglg_mm\\g$groupRealIndex\\m$maskId = ${masks[maskId]}');
   }
   return text.toString();
 }
