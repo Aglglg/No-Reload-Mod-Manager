@@ -91,7 +91,7 @@ class ModsPathValidator {
       final firstLine = await _readFirstLine(
         p.join(managedPath, ConstantVar.managerGroupFileName),
       );
-      if (firstLine?.trim() != ";revision_4") {
+      if (firstLine?.trim() != ";revision_5") {
         return ModsPathStatus.invalidOutdated;
       }
 

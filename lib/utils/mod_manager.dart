@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 import 'dart:isolate';
+import 'dart:math';
 import 'dart:typed_data';
 import 'package:collection/collection.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -190,7 +191,10 @@ Future<String> getGroupName(String groupPath) async {
   }
 }
 
-final RegExp _maskLinePattern = RegExp(r'^\$\\mm\\g[^\\]+\\m(\d+)\s*=\s*(\d+)\s*$', caseSensitive: false);
+final RegExp _maskLinePattern = RegExp(
+  r'^\$\\mm\\g[^\\]+\\m(\d+)\s*=\s*(\d+)\s*$',
+  caseSensitive: false,
+);
 
 /// Returns a map of maskId &value.
 Map<int, int> _readMaskValues(List<String> lines) {
@@ -227,24 +231,25 @@ Set<int> _decodeMask(int maskId, int maskValue) {
   return activeSlots;
 }
 
-Future<Set<int>> getSelectedModInGroup(
-  String groupPath,
-  int groupIndex,
-) async {
+Future<Set<int>> getSelectedModInGroup(String groupPath, int groupIndex) async {
   //TODO: TURN THE VALUE WRITTEN INTO LIST INT (i.e 14 = 2,4,8)
   //$\mm\g1\m0 = 12
   try {
     final fileSelectedIndex = File(p.join(groupPath, 'selectedmods.ini'));
 
     if (await fileSelectedIndex.exists()) {
-        //Just be direct here, and look for specified line immediately, no need to check whether it's in Constants section or not
-        Set<int> selectedMods = {};
-      final maskValues = _readMaskValues(await forceReadAsLinesUtf8(fileSelectedIndex));
+      //Just be direct here, and look for specified line immediately, no need to check whether it's in Constants section or not
+      Set<int> selectedMods = {};
+      final maskValues = _readMaskValues(
+        await forceReadAsLinesUtf8(fileSelectedIndex),
+      );
       for (var e in maskValues.entries) {
         final selectedModsInMask = _decodeMask(e.key, e.value);
         selectedMods.addAll(selectedModsInMask);
       }
-      print("TEST: GET SELECTED mods in group_$groupIndex is ${selectedMods.join(', ')}");
+      print(
+        "TEST: GET SELECTED mods in group_$groupIndex is ${selectedMods.join(', ')}",
+      );
       return selectedMods;
     } else {
       // TODO: DO I NEED TO WRITE IT IF NOTHING IS THERE YET?
@@ -765,7 +770,7 @@ Future<String> getModName(String modPath) async {
   }
 }
 
-const int _maskCount = 21;   // mask ids 0-20
+const int _maskCount = 21; // mask ids 0-20
 const int _bitsPerMask = 24; // how many mods one mask holds
 
 /// Builds the ini text. Each mask is a bit field: bit N = 1 means that mod is on.
@@ -793,7 +798,7 @@ Future<void> setSelectedModIndex(
   WidgetRef ref,
   int modRealIndex,
   int groupRealIndex,
-  String groupPath
+  String groupPath,
 ) async {
   String? watchedPath = DynamicDirectoryWatcher.watcher?.path;
   DynamicDirectoryWatcher.stop();
@@ -802,10 +807,14 @@ Future<void> setSelectedModIndex(
   final updatedGroups =
       currentGroups.map((group) {
         if (group.realIndex == groupRealIndex) {
-          print("TEST: SET, BEFORE update selected mods: ${group.previousSelectedModOnGroup.join(', ')}");
+          print(
+            "TEST: SET, BEFORE update selected mods: ${group.previousSelectedModOnGroup.join(', ')}",
+          );
           //remove index 0 here to automatically deselect "None", if any of the mod is selected
           group.previousSelectedModOnGroup.remove(0);
-          turnOn ? group.previousSelectedModOnGroup.add(modRealIndex) : group.previousSelectedModOnGroup.remove(modRealIndex);
+          turnOn
+              ? group.previousSelectedModOnGroup.add(modRealIndex)
+              : group.previousSelectedModOnGroup.remove(modRealIndex);
           return ModGroupData(
             groupPath: group.groupPath,
             iconPath: group.iconPath,
@@ -813,7 +822,10 @@ Future<void> setSelectedModIndex(
             favoriteDateTime: group.favoriteDateTime,
             modsInGroup: group.modsInGroup,
             realIndex: group.realIndex,
-            previousSelectedModOnGroup: group.previousSelectedModOnGroup.isEmpty || modRealIndex == 0 ? {0} : group.previousSelectedModOnGroup,
+            previousSelectedModOnGroup:
+                group.previousSelectedModOnGroup.isEmpty || modRealIndex == 0
+                    ? {0}
+                    : group.previousSelectedModOnGroup,
           );
         }
         return group;
@@ -821,12 +833,17 @@ Future<void> setSelectedModIndex(
 
   ref.read(modGroupDataProvider.notifier).state = updatedGroups;
 
-final selectedMods = updatedGroups.firstWhere((group) => group.realIndex == groupRealIndex,).previousSelectedModOnGroup;
-          print("TEST: SET, AFTER update selected mods: ${selectedMods.join(', ')}");
+  final selectedMods =
+      updatedGroups
+          .firstWhere((group) => group.realIndex == groupRealIndex)
+          .previousSelectedModOnGroup;
+  print("TEST: SET, AFTER update selected mods: ${selectedMods.join(', ')}");
 
   try {
     final fileSelectedIndex = File(p.join(groupPath, 'selectedmods.ini'));
-    await fileSelectedIndex.writeAsString(buildSelectedModsIni(groupRealIndex, selectedMods),);
+    await fileSelectedIndex.writeAsString(
+      buildSelectedModsIni(groupRealIndex, selectedMods),
+    );
   } catch (_) {}
   if (watchedPath != null) {
     DynamicDirectoryWatcher.watch(watchedPath);
@@ -860,8 +877,18 @@ bool _isWrappedInMatchingParens(String expr) {
 }
 
 String _sanitizeKeyConditionExpressionFromModManager(String expression) {
-  final managerConditionLineRegex = RegExp(
+  final oldManagerConditionLineRegex = RegExp(
     r'\$managed_slot_id\s*==\s*\$(\\modmanageragl\\group_)(\d+)(\\active_slot)',
+    caseSensitive: false,
+  );
+
+  // Matches:
+  //   ($\aglg_mm\g2\m0 % 4) >= 2
+  //   $\aglg_mm\g2\m0 % 4 >= 2
+  const maskModuloPart = r'\$\\aglg_mm\\g\d+\\m\d+\s*%\s*\d+';
+
+  final newManagerConditionLineRegex = RegExp(
+    r'(?:\(\s*' + maskModuloPart + r'\s*\)|' + maskModuloPart + r')\s*>=\s*\d+',
     caseSensitive: false,
   );
 
@@ -869,9 +896,15 @@ String _sanitizeKeyConditionExpressionFromModManager(String expression) {
 
   //Naive approach, but should be fine
 
-  //remove manager expression
-  if (managerConditionLineRegex.hasMatch(expression)) {
-    expression = expression.replaceAll(managerConditionLineRegex, '').trim();
+  //remove old manager expression
+  if (oldManagerConditionLineRegex.hasMatch(expression)) {
+    expression = expression.replaceAll(oldManagerConditionLineRegex, '').trim();
+    managerExpressionRemoved = true;
+  }
+
+  // Remove new manager expression
+  if (newManagerConditionLineRegex.hasMatch(expression)) {
+    expression = expression.replaceAll(newManagerConditionLineRegex, '').trim();
     managerExpressionRemoved = true;
   }
 
@@ -968,6 +1001,12 @@ Future<List<TextSpan>> restoreManagedMod(List<Directory> modDirs) async {
 
         for (var i = 0; i < rawLines.length; i++) {
           final trimmedLineLower = rawLines[i].trim().toLowerCase();
+          final trimmedLineLowerNoSpaceNoParentheses = rawLines[i]
+              .trim()
+              .toLowerCase()
+              .replaceAll(' ', '')
+              .replaceAll('(', '')
+              .replaceAll(')', '');
 
           //reset if stack after new section
           if (trimmedLineLower.startsWith('[')) {
@@ -1032,9 +1071,12 @@ Future<List<TextSpan>> restoreManagedMod(List<Directory> modDirs) async {
           //add "if" line to ifStack and remove if it's manager "if" line
           if (trimmedLineLower.startsWith("if ")) {
             ifStack.push(trimmedLineLower);
-            if (trimmedLineLower
-                .replaceAll(' ', '')
-                .contains(r"if$managed_slot_id==$\modmanageragl\group_")) {
+            if (trimmedLineLowerNoSpaceNoParentheses.contains(
+                  r"if$managed_slot_id==$\modmanageragl\group_",
+                ) ||
+                trimmedLineLowerNoSpaceNoParentheses.contains(
+                  r"if$\aglg_mm\g",
+                )) {
               rawLines[i] = "-----";
               modified = true;
               continue;
@@ -1045,9 +1087,16 @@ Future<List<TextSpan>> restoreManagedMod(List<Directory> modDirs) async {
           if (trimmedLineLower == "endif") {
             final ifLine = ifStack.pop();
             if (ifLine != null &&
-                ifLine
-                    .replaceAll(' ', '')
-                    .contains(r"if$managed_slot_id==$\modmanageragl\group_")) {
+                (ifLine
+                        .replaceAll(' ', '')
+                        .contains(
+                          r"if$managed_slot_id==$\modmanageragl\group_",
+                        ) ||
+                    ifLine
+                        .replaceAll(' ', '')
+                        .replaceAll('(', '')
+                        .replaceAll(')', '')
+                        .contains(r"if$\aglg_mm\g"))) {
               rawLines[i] = "-----";
               modified = true;
               continue;
@@ -2223,11 +2272,13 @@ Future<void> _deleteGroupIniFiles(
   }
 }
 
-String _buildMaskVariableDefinition(int totalModsInGroup)
-{
+String _buildMaskVariableDefinition(int totalModsInGroup) {
   // 501 / 24 = 20 + 1 = 21 => 0-20
   // 3 / 24 = 0 + 1 = 1 => 0
-  int maskNeeded = ((totalModsInGroup / _bitsPerMask).floor() + 1).clamp(0, _maskCount);
+  int maskNeeded = ((totalModsInGroup / _bitsPerMask).floor() + 1).clamp(
+    0,
+    _maskCount,
+  );
 
   final text = StringBuffer();
   for (var i = 0; i < maskNeeded; i++) {
@@ -2237,11 +2288,13 @@ String _buildMaskVariableDefinition(int totalModsInGroup)
   return text.toString();
 }
 
-String _buildLocalMaskVariableCalculation(int totalModsInGroup)
-{
+String _buildLocalMaskVariableCalculation(int totalModsInGroup) {
   // 501 / 24 = 20 + 1 = 21 => 0-20
   // 3 / 24 = 0 + 1 = 1 => 0
-  int maskNeeded = ((totalModsInGroup / _bitsPerMask).floor() + 1).clamp(0, _maskCount);
+  int maskNeeded = ((totalModsInGroup / _bitsPerMask).floor() + 1).clamp(
+    0,
+    _maskCount,
+  );
 
   final text = StringBuffer();
   for (var i = 0; i < maskNeeded; i++) {
@@ -2251,11 +2304,13 @@ String _buildLocalMaskVariableCalculation(int totalModsInGroup)
   return text.toString();
 }
 
-String _buildMaskVariableCalculation(int totalModsInGroup)
-{
+String _buildMaskVariableCalculation(int totalModsInGroup) {
   // 501 / 24 = 20 + 1 = 21 => 0-20
   // 3 / 24 = 0 + 1 = 1 => 0
-  int maskNeeded = ((totalModsInGroup / _bitsPerMask).floor() + 1).clamp(0, _maskCount);
+  int maskNeeded = ((totalModsInGroup / _bitsPerMask).floor() + 1).clamp(
+    0,
+    _maskCount,
+  );
 
   final text = StringBuffer();
   for (var i = 0; i < maskNeeded; i++) {
@@ -2284,9 +2339,18 @@ Future<void> _createGroupIni(
       // global $gid = {x}
       .replaceAll("{x}", "$groupIndex")
       // global $m{x}
-      .replaceAll(r"{global $mx}", _buildMaskVariableDefinition(totalModsInGroup))
-      .replaceAll(r"{$mask_value = $mask_value + $mx * ($mask_id == x)}", _buildLocalMaskVariableCalculation(totalModsInGroup))
-      .replaceAll(r"{$mx = $mx + $delta * ($mask_id == x)}", _buildMaskVariableCalculation(totalModsInGroup));
+      .replaceAll(
+        r"{global $mx}",
+        _buildMaskVariableDefinition(totalModsInGroup),
+      )
+      .replaceAll(
+        r"{$mask_value = $mask_value + $mx * ($mask_id == x)}",
+        _buildLocalMaskVariableCalculation(totalModsInGroup),
+      )
+      .replaceAll(
+        r"{$mx = $mx + $delta * ($mask_id == x)}",
+        _buildMaskVariableCalculation(totalModsInGroup),
+      );
 
   // Create the .ini file
   final filePath = p.join(groupFullPath, 'group_$groupIndex.ini');
@@ -2670,59 +2734,68 @@ Future<List<IniSection>> _parseIniSections(
   sections.add(currentSection);
 
   for (var rawLine in allLines) {
-    String line = rawLine.trim();
+    final trimmedLine = rawLine.trim();
+    final trimmedLineLowerNoSpaceNoParentheses = rawLine
+        .trim()
+        .toLowerCase()
+        .replaceAll(' ', '')
+        .replaceAll('(', '')
+        .replaceAll(')', '');
 
-    if (line.startsWith('[')) {
+    if (trimmedLine.startsWith('[')) {
       // New section
-      String sectionName = getSectionName(line);
+      String sectionName = getSectionName(trimmedLine);
       currentSection = IniSection(sectionName, []);
       sections.add(currentSection);
     } else {
       //Add lines to current section
-      if (line
-          .replaceAll(' ', '')
-          .trim()
-          .toLowerCase()
-          .contains(r"if$managed_slot_id==$\modmanageragl\group_")) {
+      if (trimmedLineLowerNoSpaceNoParentheses.contains(
+            r"if$managed_slot_id==$\modmanageragl\group_",
+          ) ||
+          trimmedLineLowerNoSpaceNoParentheses.contains(r"if$\aglg_mm\g")) {
         //
-        //but, do not add manager if line (if$managed_slot_id==$\modmanageragl\group_)
+        //but, do not add old manager if line (if$managed_slot_id==$\modmanageragl\group_) and new (if ($\aglg_mm\g1..)..)
         //
       } else if (_isConstantsSection(currentSection.name) &&
-          line
+          trimmedLine
               .toLowerCase()
               .replaceAll(' ', '')
               .contains("\$managed_slot_id=") &&
-          !line.startsWith(';')) {
+          !trimmedLine.startsWith(';')) {
         //
         //also do not add $managed_slot_id on constants
         //
-      } else if (line.startsWith(';Force') && line.contains('by NRMM')) {
+      } else if (trimmedLine.startsWith(';Force') &&
+          trimmedLine.contains('by NRMM')) {
         //just add old auto fix mark
         oldAutoFix.value = true;
         currentSection.lines.add(rawLine);
       } else if (currentSection.name == '__preamble__' &&
-          line.startsWith(';') &&
-          (line.contains('No Reload Mod Manager') ||
-              line.contains('";-;" are errored') ||
-              line.contains('";+;" are disabled keys') ||
-              line.contains("Errored conditional blocks") ||
-              line.contains("If certain syntax is only available"))) {
+          trimmedLine.startsWith(';') &&
+          (trimmedLine.contains('No Reload Mod Manager') ||
+              trimmedLine.contains('";-;" are errored') ||
+              trimmedLine.contains('";+;" are disabled keys') ||
+              trimmedLine.contains("Errored conditional blocks") ||
+              trimmedLine.contains("If certain syntax is only available"))) {
         //
         //also do not NRMM mark, we'll add it back later
         //
-      } else if (line
+      } else if (trimmedLine
               .replaceAll(' ', '')
               .toLowerCase()
               .startsWith('condition=') ||
-          line.replaceAll(' ', '').toLowerCase().startsWith(';-;condition=')) {
+          trimmedLine
+              .replaceAll(' ', '')
+              .toLowerCase()
+              .startsWith(';-;condition=')) {
         //Condition line remove manager expression
-        final indexOfEqual = line.indexOf('=');
-        final expression = line.substring(indexOfEqual + 1).trim();
+        final indexOfEqual = trimmedLine.indexOf('=');
+        final expression = trimmedLine.substring(indexOfEqual + 1).trim();
         String modifiedExpression =
             _sanitizeKeyConditionExpressionFromModManager(expression);
         if (modifiedExpression.isNotEmpty) {
           currentSection.lines.add(
-            line.startsWith(";-;")
+            trimmedLine.startsWith(";-;")
                 ? ";-;condition = $modifiedExpression"
                 : "condition = $modifiedExpression",
           );
@@ -2735,13 +2808,14 @@ Future<List<IniSection>> _parseIniSections(
   }
 
   // Always add a "Constants" section if needed, for $managed_slot_id var
-  bool constantsSectionIsPresent = sections.any(
-    (section) => section.name.toLowerCase() == "constants",
-  );
+  // NOT NEEDED ON NEW EXPRESSION
+  // bool constantsSectionIsPresent = sections.any(
+  //   (section) => section.name.toLowerCase() == "constants",
+  // );
 
-  if (!constantsSectionIsPresent) {
-    sections.add(IniSection('Constants', []));
-  }
+  // if (!constantsSectionIsPresent) {
+  //   sections.add(IniSection('Constants', []));
+  // }
 
   //Its only purpose is to remove warning overlay,
   //Keep in mind that NOT all lines in this section is a commandlist line
@@ -2790,13 +2864,13 @@ Future<List<IniSection>> _parseIniSections(
     }
   }
 
-  if (sections[0].name == "__preamble__") {
-    // Give nrmm mark
-    sections[0].lines.insert(
-      0,
-      "; \";-;\" are errored conditional lines.\n; \";+;\" are disabled keys.\n; Errored conditional blocks (if/else/elif/endif) are handled correctly (newer syntax may require further testing), including namespaced variables.\n; If certain syntax is only available in newer XXMI versions, make sure to use the latest XXMI.",
-    );
-  }
+  // if (sections[0].name == "__preamble__") {
+  //   // Give nrmm mark
+  //   sections[0].lines.insert(
+  //     0,
+  //     "; \";-;\" are errored conditional lines.\n; \";+;\" are disabled keys.\n; Errored conditional blocks (if/else/elif/endif) are handled correctly (newer syntax may require further testing), including namespaced variables.\n; If certain syntax is only available in newer XXMI versions, make sure to use the latest XXMI.",
+  //   );
+  // }
   return sections;
 }
 
@@ -2933,9 +3007,11 @@ void _removeManagerLineWhenUnused(List<IniSection> sections) {
       for (var line in lines) {
         if (line
             .replaceAll(' ', '')
+            .replaceAll('(', '')
+            .replaceAll(')', '')
             .trim()
             .toLowerCase()
-            .startsWith(r"if$managed_slot_id==$\modmanageragl\group_")) {
+            .startsWith(r"if$\aglg_mm\g")) {
           foundManagerIfLine = true;
         }
         if (foundManagerIfLine == true) {
@@ -2976,9 +3052,11 @@ void _removeManagerLineWhenUnused(List<IniSection> sections) {
 
             if (lines[i]
                 .replaceAll(' ', '')
+                .replaceAll('(', '')
+                .replaceAll(')', '')
                 .trim()
                 .toLowerCase()
-                .startsWith(r"if$managed_slot_id==$\modmanageragl\group_")) {
+                .startsWith(r"if$\aglg_mm\g")) {
               indexOfManagerIfLine = i;
             }
           } else if (isEndifLine) {
@@ -2987,11 +3065,11 @@ void _removeManagerLineWhenUnused(List<IniSection> sections) {
             if (poppedIf != null &&
                 poppedIf
                     .replaceAll(' ', '')
+                    .replaceAll('(', '')
+                    .replaceAll(')', '')
                     .trim()
                     .toLowerCase()
-                    .startsWith(
-                      r"if$managed_slot_id==$\modmanageragl\group_",
-                    )) {
+                    .startsWith(r"if$\aglg_mm\g")) {
               indexOfManagerEndifLine = i;
             }
           }
@@ -3127,7 +3205,9 @@ void _checkAndModifySections(
   String fileNamespace,
   List<String> namespaceWithManagedVar,
 ) {
-  bool managedSlotIdVarAdded = false;
+  int maskIndex = (modIndex / _bitsPerMask).floor();
+  int worth = pow(2, modIndex % 24).toInt();
+
   for (var section in sections) {
     final name = section.name;
     final lines = section.lines;
@@ -3137,22 +3217,22 @@ void _checkAndModifySections(
       //simply insert manager if line on index 0. Because, at parsing logic, the old manager if line guaranteed to be removed
       lines.insert(
         0,
-        r'if $managed_slot_id == $\modmanageragl\group_' +
-            groupIndex.toString() +
-            r'\active_slot',
+        'if (\$\\aglg_mm\\g$groupIndex\\m$maskIndex % ${worth * 2}) >= $worth',
       );
+      // ($\aglg_mm\gX\mY % <worth * 2>) >= <worth>
 
       _fixEndifLineAndTrailingFlowControlLine(section, removedSyntaxError);
     }
     //Constants section
-    else if (_isConstantsSection(name) &&
-        !managedSlotIdVarAdded &&
-        !namespaceWithManagedVar.contains(fileNamespace)) {
-      //simply insert $managed_slot_id. Because, at parsing logic, the old $managed_slot_id guaranteed to be removed
-      lines.insert(0, 'global \$managed_slot_id = $modIndex');
-      namespaceWithManagedVar.add(fileNamespace);
-      managedSlotIdVarAdded = true;
-    }
+    // NOT NEEDED WITH NEW EXPRESSION
+    // else if (_isConstantsSection(name) &&
+    //     !managedSlotIdVarAdded &&
+    //     !namespaceWithManagedVar.contains(fileNamespace)) {
+    //   //simply insert $managed_slot_id. Because, at parsing logic, the old $managed_slot_id guaranteed to be removed
+    //   lines.insert(0, 'global \$managed_slot_id = $modIndex');
+    //   namespaceWithManagedVar.add(fileNamespace);
+    //   managedSlotIdVarAdded = true;
+    // }
     //Key section
     else if (_isKeySection(name)) {
       //look for condition lines
@@ -3171,7 +3251,8 @@ void _checkAndModifySections(
       }
 
       final managedExpr =
-          '\$managed_slot_id == \$\\modmanageragl\\group_$groupIndex\\active_slot';
+          '(\$\\aglg_mm\\g$groupIndex\\m$maskIndex % ${worth * 2}) >= $worth';
+      // ($\aglg_mm\gX\mY % <worth * 2>) >= <worth>
 
       //if condition line not found, add one
       if (realValidConditionIndexes.isEmpty) {
@@ -3225,9 +3306,11 @@ void _fixEndifLineAndTrailingFlowControlLine(
 
     final bool isIfLine =
         trimmedLowerCaseLine.startsWith('if ') &&
-        !trimmedLowerCaseLine.startsWith(
-          r'if $managed_slot_id == $\modmanageragl\group_',
-        );
+        !trimmedLowerCaseLine
+            .replaceAll(' ', '')
+            .replaceAll('(', '')
+            .replaceAll(')', '')
+            .startsWith(r"if$\aglg_mm\g");
 
     final bool isElseOrElifLine =
         trimmedLowerCaseLine.startsWith('else if ') ||
