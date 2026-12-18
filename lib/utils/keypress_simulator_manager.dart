@@ -3,16 +3,32 @@ import 'dart:io';
 import 'package:ffi/ffi.dart';
 import 'package:no_reload_mod_manager/linux_wine_helper/linux_wine_helper_client.dart';
 import 'package:no_reload_mod_manager/utils/keypress_simulate.dart';
+import 'package:no_reload_mod_manager/utils/mod_manager.dart';
 import 'package:win32/win32.dart';
 
 Future<void> simulateKeyF10() async {
   await _simulateKeypressOnly(VK_F10);
 }
 
-Future<void> simulateKeySelectMod(int realGroupIndex, int realModIndex) async {
+Future<void> simulateKeySelectMod(
+  int realGroupIndex,
+  int realModIndex,
+  bool turnOn,
+) async {
   await simulateKeyDown(VK_CLEAR);
+
+  //Group Index (Cursor Y)
   await _simulateSelectGroupMod(VK_SPACE, realModIndex, realGroupIndex);
-  await _simulateSelectGroupMod(VK_RETURN, realModIndex, realGroupIndex);
+
+  //Mod Index (Cursor X mod's mask in a group, Cursor Y mod's bit in a mask)
+  final int modMaskIndex = (realModIndex / bitsPerMask).floor();
+  final int modBitIndex = realModIndex % bitsPerMask;
+
+  await _simulateSelectGroupMod(
+    turnOn ? VK_RETURN : VK_BACK,
+    modMaskIndex,
+    modBitIndex,
+  );
   await simulateKeyUp(VK_CLEAR);
 }
 

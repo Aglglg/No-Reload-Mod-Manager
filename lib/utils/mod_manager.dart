@@ -221,10 +221,10 @@ Map<int, int> _readMaskValues(List<String> lines) {
 Set<int> _decodeMask(int maskId, int maskValue) {
   final activeSlots = <int>{};
 
-  for (var bit = 0; bit < _bitsPerMask; bit++) {
+  for (var bit = 0; bit < bitsPerMask; bit++) {
     final bitIsOn = (maskValue & (1 << bit)) != 0;
     if (bitIsOn) {
-      activeSlots.add(maskId * _bitsPerMask + bit);
+      activeSlots.add(maskId * bitsPerMask + bit);
     }
   }
 
@@ -770,23 +770,23 @@ Future<String> getModName(String modPath) async {
   }
 }
 
-const int _maskCount = 21; // mask ids 0-20
-const int _bitsPerMask = 24; // how many mods one mask holds
+const int maskCount = 21; // mask ids 0-20
+const int bitsPerMask = 24; // how many mods one mask holds
 
 /// Builds the ini text. Each mask is a bit field: bit N = 1 means that mod is on.
 String buildSelectedModsIni(int groupRealIndex, Iterable<int> selectedMods) {
-  final masks = List<int>.filled(_maskCount, 0);
+  final masks = List<int>.filled(maskCount, 0);
 
   for (final modIndex in selectedMods) {
-    final maskId = modIndex ~/ _bitsPerMask;
-    if (maskId >= _maskCount) continue; // too many mods, no mask for it
+    final maskId = modIndex ~/ bitsPerMask;
+    if (maskId >= maskCount) continue; // too many mods, no mask for it
 
-    final bitPosition = modIndex % _bitsPerMask;
+    final bitPosition = modIndex % bitsPerMask;
     masks[maskId] |= 1 << bitPosition;
   }
 
   final text = StringBuffer('[Constants]\n');
-  for (var maskId = 0; maskId < _maskCount; maskId++) {
+  for (var maskId = 0; maskId < maskCount; maskId++) {
     if (masks[maskId] == 0) continue; // nothing selected in this mask
     text.writeln('\$\\mm\\g$groupRealIndex\\m$maskId = ${masks[maskId]}');
   }
@@ -2275,9 +2275,9 @@ Future<void> _deleteGroupIniFiles(
 String _buildMaskVariableDefinition(int totalModsInGroup) {
   // 501 / 24 = 20 + 1 = 21 => 0-20
   // 3 / 24 = 0 + 1 = 1 => 0
-  int maskNeeded = ((totalModsInGroup / _bitsPerMask).floor() + 1).clamp(
+  int maskNeeded = ((totalModsInGroup / bitsPerMask).floor() + 1).clamp(
     0,
-    _maskCount,
+    maskCount,
   );
 
   final text = StringBuffer();
@@ -2291,9 +2291,9 @@ String _buildMaskVariableDefinition(int totalModsInGroup) {
 String _buildLocalMaskVariableCalculation(int totalModsInGroup) {
   // 501 / 24 = 20 + 1 = 21 => 0-20
   // 3 / 24 = 0 + 1 = 1 => 0
-  int maskNeeded = ((totalModsInGroup / _bitsPerMask).floor() + 1).clamp(
+  int maskNeeded = ((totalModsInGroup / bitsPerMask).floor() + 1).clamp(
     0,
-    _maskCount,
+    maskCount,
   );
 
   final text = StringBuffer();
@@ -2307,9 +2307,9 @@ String _buildLocalMaskVariableCalculation(int totalModsInGroup) {
 String _buildMaskVariableCalculation(int totalModsInGroup) {
   // 501 / 24 = 20 + 1 = 21 => 0-20
   // 3 / 24 = 0 + 1 = 1 => 0
-  int maskNeeded = ((totalModsInGroup / _bitsPerMask).floor() + 1).clamp(
+  int maskNeeded = ((totalModsInGroup / bitsPerMask).floor() + 1).clamp(
     0,
-    _maskCount,
+    maskCount,
   );
 
   final text = StringBuffer();
@@ -3205,7 +3205,7 @@ void _checkAndModifySections(
   String fileNamespace,
   List<String> namespaceWithManagedVar,
 ) {
-  int maskIndex = (modIndex / _bitsPerMask).floor();
+  int maskIndex = (modIndex / bitsPerMask).floor();
   int worth = pow(2, modIndex % 24).toInt();
 
   for (var section in sections) {
