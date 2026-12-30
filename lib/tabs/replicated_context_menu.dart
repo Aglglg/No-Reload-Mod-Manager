@@ -38,7 +38,6 @@ class ReplicatedContextMenu extends ConsumerWidget {
                     ref: ref,
                   );
                 }
-                ref.read(windowIsPinnedProvider.notifier).state = true;
 
                 await windowManager.show();
               },
@@ -68,7 +67,6 @@ class ReplicatedContextMenu extends ConsumerWidget {
                     ref: ref,
                   );
                 }
-                ref.read(windowIsPinnedProvider.notifier).state = true;
 
                 await windowManager.show();
               },
@@ -98,7 +96,6 @@ class ReplicatedContextMenu extends ConsumerWidget {
                     ref: ref,
                   );
                 }
-                ref.read(windowIsPinnedProvider.notifier).state = true;
 
                 await windowManager.show();
               },
@@ -128,7 +125,6 @@ class ReplicatedContextMenu extends ConsumerWidget {
                     ref: ref,
                   );
                 }
-                ref.read(windowIsPinnedProvider.notifier).state = true;
 
                 await windowManager.show();
               },
@@ -158,7 +154,6 @@ class ReplicatedContextMenu extends ConsumerWidget {
                     ref: ref,
                   );
                 }
-                ref.read(windowIsPinnedProvider.notifier).state = true;
 
                 await windowManager.show();
               },

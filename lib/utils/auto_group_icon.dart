@@ -199,9 +199,7 @@ Future<bool> _searchAndDownload(
       DynamicDirectoryWatcher.watch(watchedPath);
     }
 
-    if (SharedPrefUtils().isAutoGenerateFolderIcon()) {
-      await setFolderIcon(p.dirname(savePath), savePath);
-    }
+    await setFolderIcon(p.dirname(savePath), savePath);
 
     return true;
   } on TimeoutException {

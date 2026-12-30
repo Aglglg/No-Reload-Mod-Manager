@@ -11,10 +11,6 @@ final StateProvider<TargetGame> targetGameProvider = StateProvider<TargetGame>(
   (ref) => TargetGame.none,
 );
 
-final StateProvider<bool> windowIsPinnedProvider = StateProvider<bool>(
-  (ref) => false,
-);
-
 final StateProvider<int> tabIndexProvider = StateProvider<int>((ref) => 1);
 
 final StateProvider<bool> alertDialogShownProvider = StateProvider<bool>(
@@ -95,8 +91,6 @@ final modKeybindProvider = StateProvider<
   )?
 >((ref) => null);
 
-final leftThumbWasTriggered = StateProvider<bool>((ref) => false);
-
 final zoomScaleProvider = StateProvider<double>((ref) {
   SharedPrefUtils().tryInit();
   return SharedPrefUtils().getOverallScale();
@@ -136,20 +130,6 @@ final wasUsingKeyboard = StateProvider<bool>((ref) => false);
 final animControllerSpecialSnackbar = StateProvider<List<AnimationController>>(
   (ref) => [],
 );
-
-final isAutoGenerateFolderIconProvider = StateProvider<bool>((ref) {
-  SharedPrefUtils().tryInit();
-  return SharedPrefUtils().isAutoGenerateFolderIcon();
-});
-
-final isAutoPinWindowProvider = StateProvider<bool>((ref) {
-  SharedPrefUtils().tryInit();
-  return SharedPrefUtils().isAutoPinWindow();
-});
-final showMenuWhenTogglingOutsideGameProvider = StateProvider<bool>((ref) {
-  SharedPrefUtils().tryInit();
-  return SharedPrefUtils().shouldShowMenuOutsideGame();
-});
 
 final keybindSimulateKeypressProvider = StateProvider<bool>((ref) {
   SharedPrefUtils().tryInit();

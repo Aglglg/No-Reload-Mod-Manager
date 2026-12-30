@@ -8,6 +8,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_context_menu/flutter_context_menu.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:no_reload_mod_manager/navigation/keyboard_nav.dart';
+import 'package:no_reload_mod_manager/navigation/nav_item.dart';
+import 'package:no_reload_mod_manager/page/settings_page.dart';
 import 'package:no_reload_mod_manager/tabs/replicated_context_menu.dart';
 import 'package:no_reload_mod_manager/utils/check_admin_privillege.dart';
 import 'package:no_reload_mod_manager/utils/constant_var.dart';
@@ -18,7 +21,6 @@ import 'package:no_reload_mod_manager/utils/hotkey_handler.dart';
 import 'package:no_reload_mod_manager/utils/ini_handler_bridge.dart';
 import 'package:no_reload_mod_manager/utils/managedfolder_watcher.dart';
 import 'package:no_reload_mod_manager/utils/mod_manager.dart';
-import 'package:no_reload_mod_manager/utils/mod_navigator.dart';
 import 'package:no_reload_mod_manager/utils/mods_dropzone.dart';
 import 'package:no_reload_mod_manager/utils/mods_path_validator.dart';
 import 'package:no_reload_mod_manager/utils/rightclick_menu.dart';
@@ -250,6 +252,11 @@ Future<void> setupWindow(List<String> args) async {
   });
 }
 
+final navigatorKey = GlobalKey<NavigatorState>();
+
+/// PREWARM DLL ON FOCUS AFTER IDLE 15 MIN
+/// SAVE WINDOW SIZE
+/// MATERIALAPP, NAVIGATION, CHILD: BACKGROUND
 class MyApp extends ConsumerStatefulWidget {
   final bool successLoadPref;
   const MyApp({super.key, required this.successLoadPref});
@@ -259,8 +266,6 @@ class MyApp extends ConsumerStatefulWidget {
 }
 
 class _MyAppState extends ConsumerState<MyApp> with WindowListener {
-  final FocusNode focusNode = FocusNode();
-
   @override
   void initState() {
     super.initState();
@@ -307,81 +312,41 @@ class _MyAppState extends ConsumerState<MyApp> with WindowListener {
     });
   }
 
-  bool isAnyTextFieldFocused() {
-    final context = FocusManager.instance.primaryFocus?.context;
-    if (context == null) return false;
-
-    return context.widget is EditableText ||
-        context.findAncestorWidgetOfExactType<EditableText>() != null;
-  }
-
   @override
   Widget build(BuildContext context) {
-    return KeyboardListener(
-      onKeyEvent: (value) async {
-        if (value.physicalKey == PhysicalKeyboardKey.escape &&
-            ref.read(replicatedContextMenuProvider)) {
-          ref.read(targetGameProvider.notifier).state = TargetGame.none;
-          changeWindowTitleName("");
-          await windowManager.hide();
-
-          ref.read(replicatedContextMenuProvider.notifier).state = false;
-        }
-        if (value is KeyUpEvent ||
-            ref.read(alertDialogShownProvider) ||
-            ref.read(popupMenuShownProvider)) {
-          if (value.physicalKey == PhysicalKeyboardKey.shiftLeft ||
-              value.physicalKey == PhysicalKeyboardKey.shiftRight) {
-            ref.read(isShiftPressed.notifier).state = false;
-          }
-          if (value.physicalKey == PhysicalKeyboardKey.controlLeft ||
-              value.physicalKey == PhysicalKeyboardKey.controlRight) {
-            ref.read(isCtrlPressed.notifier).state = false;
-          }
-        } else {
-          await ModNavigationListener.notifyListeners(value, null);
-
-          if (value.physicalKey == PhysicalKeyboardKey.shiftLeft ||
-              value.physicalKey == PhysicalKeyboardKey.shiftRight) {
-            ref.read(isShiftPressed.notifier).state = true;
-          }
-          if (value.physicalKey == PhysicalKeyboardKey.controlLeft ||
-              value.physicalKey == PhysicalKeyboardKey.controlRight) {
-            ref.read(isCtrlPressed.notifier).state = true;
-          }
-        }
-
-        //Fix stuck on windows menu when press Alt
-        if ((value.physicalKey == PhysicalKeyboardKey.altLeft ||
-                value.physicalKey == PhysicalKeyboardKey.altRight) &&
-            value is KeyUpEvent) {
-          if (!isAnyTextFieldFocused()) {
-            // simulateKeyDown(VK_ESCAPE);
-            // await Future.delayed(Duration(milliseconds: 50));
-            // simulateKeyUp(VK_ESCAPE);
-            // focusNode.requestFocus();
-          }
-        }
-      },
-      focusNode: focusNode,
-      autofocus: true,
-      child: MaterialApp(
-        localizationsDelegates: context.localizationDelegates,
-        supportedLocales: context.supportedLocales,
-        locale: context.locale,
-        debugShowCheckedModeBanner: false,
-        home: Background(successLoadPref: widget.successLoadPref),
-        theme: ThemeData.dark().copyWith(
-          colorScheme: ThemeData.dark().colorScheme.copyWith(
-            primary: getAccentColor(ref, alpha: 127),
-            secondary: getAccentColor(ref, alpha: 127),
+    return MaterialApp(
+      navigatorKey: navigatorKey,
+      builder:
+          (context, child) => Consumer(
+            builder:
+                (context, ref, _) => KeyboardNav(
+                  navigatorKey: navigatorKey,
+                  onBack: () {
+                    // final page = ref.read(pageIndexProvider.notifier);
+                    // if (page.state > 0) page.state--;
+                    print("ON BACK");
+                  },
+                  child: UnselectOnEmptyHover(child: child!),
+                ),
           ),
+      localizationsDelegates: context.localizationDelegates,
+      supportedLocales: context.supportedLocales,
+      locale: context.locale,
+      debugShowCheckedModeBanner: false,
+      home: Background(successLoadPref: widget.successLoadPref),
+      theme: ThemeData.dark().copyWith(
+        colorScheme: ThemeData.dark().colorScheme.copyWith(
+          primary: getAccentColor(ref, alpha: 127),
+          secondary: getAccentColor(ref, alpha: 127),
         ),
       ),
     );
   }
 }
 
+/// SHOW CORRUPT PREF DIALOG IF ANY
+/// DRAG & DROP ADD MOD
+/// BACKGROUND, CHILD: MAIN VIEW
 class Background extends ConsumerStatefulWidget {
   final bool successLoadPref;
   const Background({super.key, required this.successLoadPref});
@@ -406,16 +371,7 @@ class _BackgroundState extends ConsumerState<Background> {
   }
 
   Color getBorderColor(WidgetRef ref) {
-    if (ref.watch(windowIsPinnedProvider)) {
-      return getAccentColor(ref, alpha: ref.watch(borderOpacityProvider));
-    } else {
-      return Color.fromARGB(
-        (ref.watch(borderOpacityProvider) * 0.4).round(),
-        255,
-        255,
-        255,
-      );
-    }
+    return Color.fromARGB(ref.watch(borderOpacityProvider), 255, 255, 255);
   }
 
   void _onModAddConfirm(List<Directory> modDirs, List<File> modArchives) {
@@ -450,215 +406,188 @@ class _BackgroundState extends ConsumerState<Background> {
   @override
   Widget build(BuildContext context) {
     final sss = ref.watch(zoomScaleProvider);
-    return ExcludeFocusTraversal(
-      child: Scaffold(
-        backgroundColor: Colors.transparent,
-        body: Padding(
-          padding: EdgeInsets.only(top: Platform.isWindows ? 1 : 0),
-          child: Container(
-            decoration: BoxDecoration(
-              color: getBackgroundColor(ref),
-              borderRadius: BorderRadius.circular(
-                ref.watch(windowCornerRadiusProvider) * sss,
-              ),
-              border: Border.all(
-                strokeAlign: BorderSide.strokeAlignInside,
-                width: 3 * sss,
-                color: getBorderColor(ref),
-              ),
+    return Scaffold(
+      backgroundColor: Colors.transparent,
+      body: Padding(
+        padding: EdgeInsets.only(top: Platform.isWindows ? 1 : 0),
+        child: Container(
+          decoration: BoxDecoration(
+            color: getBackgroundColor(ref),
+            borderRadius: BorderRadius.circular(
+              ref.watch(windowCornerRadiusProvider) * sss,
             ),
-            child: Stack(
-              children: [
-                if (ref.watch(tabIndexProvider) == 1 &&
-                    !ref.watch(alertDialogShownProvider) &&
-                    ref.watch(validModsPath) != null &&
-                    ref.watch(modGroupDataProvider).isNotEmpty &&
-                    !ref.read(replicatedContextMenuProvider))
-                  ModsDropZone(
-                    acceptArchived: true,
-                    checkForMaxMods: true,
-                    currentModsCountInGroup:
-                        ref
-                            .watch(modGroupDataProvider)[ref.watch(
-                              currentGroupIndexProvider,
-                            )]
-                            .modsInGroup
-                            .length,
-                    dialogTitleText: "Add mods".tr(),
-                    onConfirmFunction: _onModAddConfirm,
-                    copyDestination:
-                        ref
-                            .watch(modGroupDataProvider)[ref.watch(
-                              currentGroupIndexProvider,
-                            )]
-                            .groupPath,
-                  ),
-                RightClickMenuRegion(
-                  menuItems:
-                      ref.read(replicatedContextMenuProvider)
-                          ? []
-                          : <ContextMenuEntry>[
-                            if (ref.watch(tabIndexProvider) == 1 &&
-                                ref.watch(modGroupDataProvider).isEmpty &&
-                                ref.watch(validModsPath) != null)
-                              CustomMenuItem(
-                                scale: sss,
-                                onSelected: () async {
-                                  await addGroup(
-                                    ref,
-                                    p.join(
-                                      getCurrentModsPath(
-                                        ref.read(targetGameProvider),
-                                      ),
-                                      ConstantVar.managedFolderName,
+            border: Border.all(
+              strokeAlign: BorderSide.strokeAlignInside,
+              width: 1.5 * sss,
+              color: getBorderColor(ref),
+            ),
+          ),
+          child: Stack(
+            children: [
+              // if (ref.watch(tabIndexProvider) == 1 &&
+              //     !ref.watch(alertDialogShownProvider) &&
+              //     ref.watch(validModsPath) != null &&
+              //     ref.watch(modGroupDataProvider).isNotEmpty &&
+              //     !ref.read(replicatedContextMenuProvider))
+              //   ModsDropZone(
+              //     acceptArchived: true,
+              //     checkForMaxMods: true,
+              //     currentModsCountInGroup:
+              //         ref
+              //             .watch(modGroupDataProvider)[ref.watch(
+              //               currentGroupIndexProvider,
+              //             )]
+              //             .modsInGroup
+              //             .length,
+              //     dialogTitleText: "Add mods".tr(),
+              //     onConfirmFunction: _onModAddConfirm,
+              //     copyDestination:
+              //         ref
+              //             .watch(modGroupDataProvider)[ref.watch(
+              //               currentGroupIndexProvider,
+              //             )]
+              //             .groupPath,
+              //   ),
+              RightClickMenuRegion(
+                menuItems:
+                    ref.read(replicatedContextMenuProvider)
+                        ? []
+                        : <ContextMenuEntry>[
+                          if (ref.watch(tabIndexProvider) == 1 &&
+                              ref.watch(modGroupDataProvider).isEmpty &&
+                              ref.watch(validModsPath) != null)
+                            CustomMenuItem(
+                              scale: sss,
+                              onSelected: () async {
+                                await addGroup(
+                                  ref,
+                                  p.join(
+                                    getCurrentModsPath(
+                                      ref.read(targetGameProvider),
                                     ),
-                                  );
-                                },
-                                label: 'Add group'.tr(),
-                              ),
-                            if (ref.watch(tabIndexProvider) != 2)
-                              CustomMenuItem(
-                                scale: sss,
-                                onSelected: () async {
-                                  triggerRefresh(ref);
-                                },
-                                label: 'Refresh'.tr(),
-                              ),
-                            if (ref.watch(tabIndexProvider) == 1 &&
-                                ref.watch(modGroupDataProvider).isNotEmpty)
-                              CustomMenuItem(
-                                scale: sss,
-                                onSelected: () {
-                                  ref
-                                      .read(searchBarShownProvider.notifier)
-                                      .state = true;
-                                },
-                                label: 'Search'.tr(),
-                              ),
-                            if (ref.watch(tabIndexProvider) == 1)
-                              CustomMenuItem.submenu(
-                                scale: sss,
-                                items: [
-                                  CustomMenuItem(
-                                    leftIcon: Icons.laptop_windows_outlined,
-                                    rightIcon:
-                                        ref.watch(layoutModeProvider) == 0
-                                            ? Icons.check
-                                            : null,
-                                    label: 'Auto'.tr(),
-                                    scale: sss,
-                                    onSelected: () {
-                                      SharedPrefUtils().setLayoutMode(0);
-                                      ref
-                                          .read(layoutModeProvider.notifier)
-                                          .state = 0;
-                                    },
+                                    ConstantVar.managedFolderName,
                                   ),
-                                  CustomMenuItem(
-                                    leftIcon: Icons.view_carousel_outlined,
-                                    rightIcon:
-                                        ref.watch(layoutModeProvider) == 1
-                                            ? Icons.check
-                                            : null,
-                                    label: 'Carousel'.tr(),
-                                    scale: sss,
-                                    onSelected: () {
-                                      SharedPrefUtils().setLayoutMode(1);
-                                      ref
-                                          .read(layoutModeProvider.notifier)
-                                          .state = 1;
-                                      ref
-                                          .read(isCarouselProvider.notifier)
-                                          .state = true;
-                                    },
-                                  ),
-                                  CustomMenuItem(
-                                    leftIcon: Icons.window_outlined,
-                                    rightIcon:
-                                        ref.watch(layoutModeProvider) == 2
-                                            ? Icons.check
-                                            : null,
-                                    label: 'Grid'.tr(),
-                                    scale: sss,
-                                    onSelected: () {
-                                      SharedPrefUtils().setLayoutMode(2);
-                                      ref
-                                          .read(layoutModeProvider.notifier)
-                                          .state = 2;
-                                      ref
-                                          .read(isCarouselProvider.notifier)
-                                          .state = false;
-                                    },
-                                  ),
-                                ],
-                                label: 'Layout'.tr(),
-                              ),
-                            ref.watch(windowIsPinnedProvider)
-                                ? CustomMenuItem(
+                                );
+                              },
+                              label: 'Add group'.tr(),
+                            ),
+                          if (ref.watch(tabIndexProvider) != 2)
+                            CustomMenuItem(
+                              scale: sss,
+                              onSelected: () async {
+                                triggerRefresh(ref);
+                              },
+                              label: 'Refresh'.tr(),
+                            ),
+                          if (ref.watch(tabIndexProvider) == 1 &&
+                              ref.watch(modGroupDataProvider).isNotEmpty)
+                            CustomMenuItem(
+                              scale: sss,
+                              onSelected: () {
+                                ref
+                                    .read(searchBarShownProvider.notifier)
+                                    .state = true;
+                              },
+                              label: 'Search'.tr(),
+                            ),
+                          if (ref.watch(tabIndexProvider) == 1)
+                            CustomMenuItem.submenu(
+                              scale: sss,
+                              items: [
+                                CustomMenuItem(
+                                  leftIcon: Icons.laptop_windows_outlined,
+                                  rightIcon:
+                                      ref.watch(layoutModeProvider) == 0
+                                          ? Icons.check
+                                          : null,
+                                  label: 'Auto'.tr(),
                                   scale: sss,
-                                  onSelected:
-                                      () =>
-                                          ref
-                                              .read(
-                                                windowIsPinnedProvider.notifier,
-                                              )
-                                              .state = false,
-                                  label: 'Unpin window'.tr(),
-                                )
-                                : CustomMenuItem(
-                                  scale: sss,
-                                  onSelected:
-                                      () =>
-                                          ref
-                                              .read(
-                                                windowIsPinnedProvider.notifier,
-                                              )
-                                              .state = true,
-                                  label: 'Pin window'.tr(),
+                                  onSelected: () {
+                                    SharedPrefUtils().setLayoutMode(0);
+                                    ref
+                                        .read(layoutModeProvider.notifier)
+                                        .state = 0;
+                                  },
                                 ),
+                                CustomMenuItem(
+                                  leftIcon: Icons.view_carousel_outlined,
+                                  rightIcon:
+                                      ref.watch(layoutModeProvider) == 1
+                                          ? Icons.check
+                                          : null,
+                                  label: 'Carousel'.tr(),
+                                  scale: sss,
+                                  onSelected: () {
+                                    SharedPrefUtils().setLayoutMode(1);
+                                    ref
+                                        .read(layoutModeProvider.notifier)
+                                        .state = 1;
+                                    ref
+                                        .read(isCarouselProvider.notifier)
+                                        .state = true;
+                                  },
+                                ),
+                                CustomMenuItem(
+                                  leftIcon: Icons.window_outlined,
+                                  rightIcon:
+                                      ref.watch(layoutModeProvider) == 2
+                                          ? Icons.check
+                                          : null,
+                                  label: 'Grid'.tr(),
+                                  scale: sss,
+                                  onSelected: () {
+                                    SharedPrefUtils().setLayoutMode(2);
+                                    ref
+                                        .read(layoutModeProvider.notifier)
+                                        .state = 2;
+                                    ref
+                                        .read(isCarouselProvider.notifier)
+                                        .state = false;
+                                  },
+                                ),
+                              ],
+                              label: 'Layout'.tr(),
+                            ),
 
-                            if (ref.watch(tabIndexProvider) == 0)
-                              CustomMenuItem(
-                                scale: sss,
-                                onSelected: () async {
-                                  try {
-                                    if (!await launchUrl(
-                                      Uri.parse(
-                                        ConstantVar.urlValidKeysExample,
-                                      ),
-                                    )) {}
-                                  } catch (_) {}
-                                },
-                                label: 'Valid keys'.tr(),
-                              ),
+                          if (ref.watch(tabIndexProvider) == 0)
                             CustomMenuItem(
                               scale: sss,
                               onSelected: () async {
                                 try {
                                   if (!await launchUrl(
-                                    Uri.parse(ref.read(tutorialLinkProvider)),
+                                    Uri.parse(ConstantVar.urlValidKeysExample),
                                   )) {}
                                 } catch (_) {}
                               },
-                              label: 'Tutorial'.tr(),
+                              label: 'Valid keys'.tr(),
                             ),
-                            CustomMenuItem(
-                              scale: sss,
-                              onSelected: () async {
-                                ref.read(targetGameProvider.notifier).state =
-                                    TargetGame.none;
-                                await windowManager.hide();
-                                clearImagesCache();
-                                DynamicDirectoryWatcher.stop();
-                              },
-                              label: 'Hide window'.tr(),
-                            ),
-                          ],
-                  child: bitsdojo.MoveWindow(onDoubleTap: () {}),
-                ),
-                MainView(),
-              ],
-            ),
+                          CustomMenuItem(
+                            scale: sss,
+                            onSelected: () async {
+                              try {
+                                if (!await launchUrl(
+                                  Uri.parse(ref.read(tutorialLinkProvider)),
+                                )) {}
+                              } catch (_) {}
+                            },
+                            label: 'Tutorial'.tr(),
+                          ),
+                          CustomMenuItem(
+                            scale: sss,
+                            onSelected: () async {
+                              ref.read(targetGameProvider.notifier).state =
+                                  TargetGame.none;
+                              await windowManager.hide();
+                              clearImagesCache();
+                              DynamicDirectoryWatcher.stop();
+                            },
+                            label: 'Hide window'.tr(),
+                          ),
+                        ],
+                child: bitsdojo.MoveWindow(onDoubleTap: () {}),
+              ),
+              MainView(),
+            ],
           ),
         ),
       ),
@@ -674,25 +603,10 @@ class MainView extends ConsumerStatefulWidget {
 }
 
 class _MainViewState extends ConsumerState<MainView>
-    with
-        WindowListener,
-        SingleTickerProviderStateMixin,
-        ModNavigationListener,
-        tray.TrayListener {
+    with WindowListener, SingleTickerProviderStateMixin, tray.TrayListener {
   late TabController _tabController;
 
   List<Widget> _views = [TabKeybinds(), TabModsLoading(), TabSettings()];
-
-  @override
-  void onWindowBlur() {
-    checkToHideWindow();
-    super.onWindowBlur();
-  }
-
-  Future<void> resetLeftThumbGamepad() async {
-    await Future.delayed(Duration(milliseconds: 180));
-    ref.read(leftThumbWasTriggered.notifier).state = false;
-  }
 
   void setupGamepadNavigation() {
     if (!Platform.isWindows) return;
@@ -729,168 +643,7 @@ class _MainViewState extends ConsumerState<MainView>
     );
     controller.leftVibrationSpeed = 56535;
     controller.rightVibrationSpeed = 56535;
-    controller.variableKeysMapping = {
-      VariableControllerKey.THUMB_LX: (v) {
-        if (!ref.read(alertDialogShownProvider) &&
-            !ref.read(popupMenuShownProvider) &&
-            !ref.read(leftThumbWasTriggered)) {
-          if (v >= 30000) {
-            ModNavigationListener.notifyListeners(
-              CustomKeyEvent(
-                physicalKey: PhysicalKeyboardKey.keyD,
-                logicalKey: LogicalKeyboardKey.keyD,
-                timeStamp: Duration(),
-              ),
-              controller,
-            );
-            ref.read(leftThumbWasTriggered.notifier).state = true;
-          } else if (v <= -30000) {
-            ModNavigationListener.notifyListeners(
-              CustomKeyEvent(
-                physicalKey: PhysicalKeyboardKey.keyA,
-                logicalKey: LogicalKeyboardKey.keyA,
-                timeStamp: Duration(),
-              ),
-              controller,
-            );
-            ref.read(leftThumbWasTriggered.notifier).state = true;
-          }
-        }
-      },
-      VariableControllerKey.THUMB_LY: (v) {
-        if (!ref.read(alertDialogShownProvider) &&
-            !ref.read(popupMenuShownProvider) &&
-            !ref.read(leftThumbWasTriggered)) {
-          if (v >= 30000) {
-            ModNavigationListener.notifyListeners(
-              CustomKeyEvent(
-                physicalKey: PhysicalKeyboardKey.keyW,
-                logicalKey: LogicalKeyboardKey.keyW,
-                timeStamp: Duration(),
-              ),
-              controller,
-            );
-            ref.read(leftThumbWasTriggered.notifier).state = true;
-          } else if (v <= -30000) {
-            ModNavigationListener.notifyListeners(
-              CustomKeyEvent(
-                physicalKey: PhysicalKeyboardKey.keyS,
-                logicalKey: LogicalKeyboardKey.keyS,
-                timeStamp: Duration(),
-              ),
-              controller,
-            );
-            ref.read(leftThumbWasTriggered.notifier).state = true;
-          }
-        }
-      },
-    };
-    controller.buttonsMapping = {
-      ControllerButton.A_BUTTON: () {
-        if (!ref.read(alertDialogShownProvider) &&
-            !ref.read(popupMenuShownProvider)) {
-          ModNavigationListener.notifyListeners(
-            CustomKeyEvent(
-              physicalKey: PhysicalKeyboardKey.keyF,
-              logicalKey: LogicalKeyboardKey.keyF,
-              timeStamp: Duration(),
-            ),
-            controller,
-          );
-        }
-      },
-      ControllerButton.X_BUTTON: () {
-        if (!ref.read(alertDialogShownProvider) &&
-            !ref.read(popupMenuShownProvider)) {
-          ModNavigationListener.notifyListeners(
-            CustomKeyEvent(
-              physicalKey: PhysicalKeyboardKey.keyR,
-              logicalKey: LogicalKeyboardKey.keyR,
-              timeStamp: Duration(),
-            ),
-            controller,
-          );
-        }
-      },
-      ControllerButton.DPAD_UP: () {
-        if (!ref.read(alertDialogShownProvider) &&
-            !ref.read(popupMenuShownProvider)) {
-          ModNavigationListener.notifyListeners(
-            CustomKeyEvent(
-              physicalKey: PhysicalKeyboardKey.keyW,
-              logicalKey: LogicalKeyboardKey.keyW,
-              timeStamp: Duration(),
-            ),
-            controller,
-          );
-        }
-      },
-      ControllerButton.DPAD_DOWN: () {
-        if (!ref.read(alertDialogShownProvider) &&
-            !ref.read(popupMenuShownProvider)) {
-          ModNavigationListener.notifyListeners(
-            CustomKeyEvent(
-              physicalKey: PhysicalKeyboardKey.keyS,
-              logicalKey: LogicalKeyboardKey.keyS,
-              timeStamp: Duration(),
-            ),
-            controller,
-          );
-        }
-      },
-      ControllerButton.DPAD_LEFT: () {
-        if (!ref.read(alertDialogShownProvider) &&
-            !ref.read(popupMenuShownProvider)) {
-          ModNavigationListener.notifyListeners(
-            CustomKeyEvent(
-              physicalKey: PhysicalKeyboardKey.keyA,
-              logicalKey: LogicalKeyboardKey.keyA,
-              timeStamp: Duration(),
-            ),
-            controller,
-          );
-        }
-      },
-      ControllerButton.DPAD_RIGHT: () {
-        if (!ref.read(alertDialogShownProvider) &&
-            !ref.read(popupMenuShownProvider)) {
-          ModNavigationListener.notifyListeners(
-            CustomKeyEvent(
-              physicalKey: PhysicalKeyboardKey.keyD,
-              logicalKey: LogicalKeyboardKey.keyD,
-              timeStamp: Duration(),
-            ),
-            controller,
-          );
-        }
-      },
-      ControllerButton.LEFT_SHOULDER: () {
-        if (!ref.read(alertDialogShownProvider) &&
-            !ref.read(popupMenuShownProvider)) {
-          ModNavigationListener.notifyListeners(
-            CustomKeyEvent(
-              physicalKey: PhysicalKeyboardKey.keyQ,
-              logicalKey: LogicalKeyboardKey.keyQ,
-              timeStamp: Duration(),
-            ),
-            controller,
-          );
-        }
-      },
-      ControllerButton.RIGHT_SHOULDER: () {
-        if (!ref.read(alertDialogShownProvider) &&
-            !ref.read(popupMenuShownProvider)) {
-          ModNavigationListener.notifyListeners(
-            CustomKeyEvent(
-              physicalKey: PhysicalKeyboardKey.keyE,
-              logicalKey: LogicalKeyboardKey.keyE,
-              timeStamp: Duration(),
-            ),
-            controller,
-          );
-        }
-      },
-    };
+    controller.buttonsMapping = {};
     controller.listen();
   }
 
@@ -996,7 +749,6 @@ class _MainViewState extends ConsumerState<MainView>
                   TargetGame.Wuthering_Waves;
               changeWindowTitleName(TargetGame.Wuthering_Waves.name, ref: ref);
             }
-            ref.read(windowIsPinnedProvider.notifier).state = true;
             await windowManager.show();
             await windowManager.focus();
           },
@@ -1011,7 +763,6 @@ class _MainViewState extends ConsumerState<MainView>
                   TargetGame.Genshin_Impact;
               changeWindowTitleName(TargetGame.Genshin_Impact.name, ref: ref);
             }
-            ref.read(windowIsPinnedProvider.notifier).state = true;
             await windowManager.show();
             await windowManager.focus();
           },
@@ -1026,7 +777,6 @@ class _MainViewState extends ConsumerState<MainView>
                   TargetGame.Honkai_Star_Rail;
               changeWindowTitleName(TargetGame.Honkai_Star_Rail.name, ref: ref);
             }
-            ref.read(windowIsPinnedProvider.notifier).state = true;
             await windowManager.show();
             await windowManager.focus();
           },
@@ -1044,7 +794,6 @@ class _MainViewState extends ConsumerState<MainView>
                 ref: ref,
               );
             }
-            ref.read(windowIsPinnedProvider.notifier).state = true;
             await windowManager.show();
             await windowManager.focus();
           },
@@ -1062,7 +811,6 @@ class _MainViewState extends ConsumerState<MainView>
                 ref: ref,
               );
             }
-            ref.read(windowIsPinnedProvider.notifier).state = true;
             await windowManager.show();
             await windowManager.focus();
           },
@@ -1101,7 +849,6 @@ class _MainViewState extends ConsumerState<MainView>
   Future<void> dispose() async {
     tray.trayManager.removeListener(this);
     windowManager.removeListener(this);
-    ModNavigationListener.removeListener(this);
     await hotKeyManager.unregisterAll();
     _tabController.dispose();
     super.dispose();
@@ -1112,13 +859,6 @@ class _MainViewState extends ConsumerState<MainView>
     super.initState();
     tray.trayManager.addListener(this);
     setupGamepadNavigation();
-    ModNavigationListener.addListener(this);
-
-    ref.listenManual(leftThumbWasTriggered, (previous, next) {
-      if (next == true) {
-        resetLeftThumbGamepad();
-      }
-    });
 
     ref.listenManual(targetGameProvider, (previous, next) {
       checkIsModsPathValidAndReady();
@@ -1634,7 +1374,6 @@ class _MainViewState extends ConsumerState<MainView>
       return;
     }
     ref.read(replicatedContextMenuProvider.notifier).state = true;
-    ref.read(windowIsPinnedProvider.notifier).state = true;
 
     final sss = ref.watch(zoomScaleProvider);
 
@@ -1659,14 +1398,12 @@ class _MainViewState extends ConsumerState<MainView>
       ref.read(replicatedContextMenuProvider.notifier).state = false;
     } else {
       String foregroundProcessName = getForegroundWindowProcessName();
-      bool autoPinWindow = ref.read(isAutoPinWindowProvider);
       if (foregroundProcessName == SharedPrefUtils().getWuwaTargetProcess()) {
         if (!ref.read(alertDialogShownProvider)) {
           ref.read(targetGameProvider.notifier).state =
               TargetGame.Wuthering_Waves;
           changeWindowTitleName(TargetGame.Wuthering_Waves.name, ref: ref);
         }
-        ref.read(windowIsPinnedProvider.notifier).state = autoPinWindow;
         await windowManager.show();
         await windowManager.focus();
 
@@ -1678,7 +1415,6 @@ class _MainViewState extends ConsumerState<MainView>
               TargetGame.Genshin_Impact;
           changeWindowTitleName(TargetGame.Genshin_Impact.name, ref: ref);
         }
-        ref.read(windowIsPinnedProvider.notifier).state = autoPinWindow;
         await windowManager.show();
         await windowManager.focus();
 
@@ -1690,7 +1426,6 @@ class _MainViewState extends ConsumerState<MainView>
               TargetGame.Honkai_Star_Rail;
           changeWindowTitleName(TargetGame.Honkai_Star_Rail.name, ref: ref);
         }
-        ref.read(windowIsPinnedProvider.notifier).state = autoPinWindow;
         await windowManager.show();
         await windowManager.focus();
 
@@ -1702,7 +1437,6 @@ class _MainViewState extends ConsumerState<MainView>
               TargetGame.Zenless_Zone_Zero;
           changeWindowTitleName(TargetGame.Zenless_Zone_Zero.name, ref: ref);
         }
-        ref.read(windowIsPinnedProvider.notifier).state = autoPinWindow;
         await windowManager.show();
         await windowManager.focus();
 
@@ -1714,32 +1448,15 @@ class _MainViewState extends ConsumerState<MainView>
               TargetGame.Arknights_Endfield;
           changeWindowTitleName(TargetGame.Arknights_Endfield.name, ref: ref);
         }
-        ref.read(windowIsPinnedProvider.notifier).state = autoPinWindow;
         await windowManager.show();
         await windowManager.focus();
 
         ref.read(replicatedContextMenuProvider.notifier).state = false;
       } else {
-        if (ref.read(showMenuWhenTogglingOutsideGameProvider)) {
-          Platform.isWindows
-              ? await tray.trayManager.popUpContextMenu()
-              : await showReplicatedContextMenu();
-        }
+        Platform.isWindows
+            ? await tray.trayManager.popUpContextMenu()
+            : await showReplicatedContextMenu();
       }
-    }
-  }
-
-  Future<void> checkToHideWindow() async {
-    if (!ref.read(windowIsPinnedProvider)) {
-      if (!ref.read(alertDialogShownProvider)) {
-        ref.read(targetGameProvider.notifier).state = TargetGame.none;
-        changeWindowTitleName("");
-      }
-      await windowManager.hide();
-      clearImagesCache();
-      DynamicDirectoryWatcher.stop();
-
-      ref.read(replicatedContextMenuProvider.notifier).state = false;
     }
   }
 
@@ -1765,55 +1482,125 @@ class _MainViewState extends ConsumerState<MainView>
                 ),
               ),
 
-            ///Tab views
-            IndexedStack(index: ref.watch(tabIndexProvider), children: _views),
-
-            ///Tab bars
-            Padding(
-              padding: EdgeInsets.only(top: 25 * sss),
-              child: Align(
-                alignment: Alignment.topCenter,
-                child: Transform.scale(
-                  scale: sss,
-                  alignment: Alignment.topCenter,
-                  child: SizedBox(
-                    width: 350,
-
-                    child: SegmentedTabControl(
-                      controller: _tabController,
-                      height: 42,
-                      selectedTabTextColor: Colors.black,
-                      tabTextColor: Colors.white,
-                      textStyle: GoogleFonts.poppins(
-                        fontWeight: FontWeight.w500,
-                        fontSize: 13,
-                      ),
-                      indicatorDecoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(100),
-                      ),
-                      barDecoration: BoxDecoration(
-                        color: Colors.transparent,
-                        border: Border.all(
-                          color: const Color.fromARGB(127, 255, 255, 255),
-                          width: 3,
+            // CONTENT
+            Column(
+              children: [
+                //HEADER BAR
+                Row(
+                  children: [
+                    Expanded(
+                      child: Container(
+                        height: 50 * sss,
+                        width: 50 * sss,
+                        child: Row(
+                          children: [
+                            //TODO: DEPENDS ON PAGE
+                            NavItem(
+                              onConfirm: () async {
+                                // BACK BUTTON, PREVIOUS PAGE
+                              },
+                              builder:
+                                  (ctx, isSelected) => Container(
+                                    width: 50 * sss,
+                                    height: 50 * sss,
+                                    color: Colors.transparent,
+                                    child: Icon(
+                                      Icons.keyboard_arrow_left_rounded,
+                                      size: 25 * sss,
+                                      color:
+                                          isSelected
+                                              ? getAccentColor(ref)
+                                              : Color.fromARGB(
+                                                75,
+                                                255,
+                                                255,
+                                                255,
+                                              ),
+                                    ),
+                                  ),
+                            ),
+                            Expanded(
+                              //TODO: DEPENDS ON PAGE
+                              child: SizedBox(
+                                child: IgnorePointer(
+                                  child: Text(
+                                    'Settings',
+                                    maxLines: 1,
+                                    style: GoogleFonts.inter(
+                                      color: const Color.fromARGB(
+                                        175,
+                                        255,
+                                        255,
+                                        255,
+                                      ),
+                                      fontSize: 14 * sss,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                            NavItem(
+                              onConfirm: () async {
+                                await windowManager.hide();
+                              },
+                              builder:
+                                  (ctx, isSelected) => Container(
+                                    width: 25 * sss,
+                                    height: 50 * sss,
+                                    color: Colors.transparent,
+                                    child: Icon(
+                                      Icons.settings_outlined,
+                                      size: 18 * sss,
+                                      color:
+                                          isSelected
+                                              ? getAccentColor(ref)
+                                              : Color.fromARGB(
+                                                75,
+                                                255,
+                                                255,
+                                                255,
+                                              ),
+                                    ),
+                                  ),
+                            ),
+                            NavItem(
+                              onConfirm: () async {
+                                await windowManager.hide();
+                              },
+                              builder:
+                                  (ctx, isSelected) => Container(
+                                    width: 50 * sss,
+                                    height: 50 * sss,
+                                    color: Colors.transparent,
+                                    child: Icon(
+                                      Icons.remove_rounded,
+                                      size: 23 * sss,
+                                      color:
+                                          isSelected
+                                              ? getAccentColor(ref)
+                                              : Color.fromARGB(
+                                                75,
+                                                255,
+                                                255,
+                                                255,
+                                              ),
+                                    ),
+                                  ),
+                            ),
+                          ],
                         ),
-                        borderRadius: BorderRadius.circular(100),
                       ),
-                      tabs: [
-                        SegmentTab(label: "Keybinds".tr()),
-                        SegmentTab(label: "Mods".tr()),
-                        SegmentTab(label: "Settings".tr()),
-                      ],
                     ),
-                  ),
+                  ],
                 ),
-              ),
+
+                //SETTINGS PAGE
+                SettingsPage(),
+              ],
             ),
 
-            ///Random tips
-            if (showRandomTips) RandomTips(),
-
+            //Reminder
             if (ref.watch(showVerina))
               Align(
                 alignment: Alignment.bottomCenter,
@@ -1842,39 +1629,27 @@ class _MainViewState extends ConsumerState<MainView>
                 ),
               ),
 
-            Align(
-              alignment: Alignment.bottomCenter,
-              child: MouseRegion(
-                hitTestBehavior: HitTestBehavior.translucent,
-                onEnter: (_) {
-                  setState(() {
-                    showRandomTips = true;
-                  });
-                },
-                onExit: (_) {
-                  setState(() {
-                    showRandomTips = false;
-                  });
-                },
-                child: Container(
-                  height: MediaQuery.of(context).size.height / 2,
-                ),
-              ),
-            ),
+            // Align(
+            //   alignment: Alignment.bottomCenter,
+            //   child: MouseRegion(
+            //     hitTestBehavior: HitTestBehavior.translucent,
+            //     onEnter: (_) {
+            //       setState(() {
+            //         showRandomTips = true;
+            //       });
+            //     },
+            //     onExit: (_) {
+            //       setState(() {
+            //         showRandomTips = false;
+            //       });
+            //     },
+            //     child: Container(
+            //       height: MediaQuery.of(context).size.height / 2,
+            //     ),
+            //   ),
+            // ),
           ],
         );
-  }
-
-  @override
-  void onKeyEvent(KeyEvent value, Controller? controller) {
-    if (_tabController.index == 1 && !ref.read(isCarouselProvider)) return;
-    if (value.physicalKey == PhysicalKeyboardKey.keyE &&
-        _tabController.index != 2) {
-      _tabController.animateTo(_tabController.index + 1);
-    } else if (value.physicalKey == PhysicalKeyboardKey.keyQ &&
-        _tabController.index != 0) {
-      _tabController.animateTo(_tabController.index - 1);
-    }
   }
 }
 

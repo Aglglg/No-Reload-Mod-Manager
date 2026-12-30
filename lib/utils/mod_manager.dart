@@ -390,8 +390,6 @@ Future<void> setGroupOrModIcon(
   }
 
   if (fromClipboard == false) {
-    bool windowWasPinned = ref.read(windowIsPinnedProvider);
-    ref.read(windowIsPinnedProvider.notifier).state = true;
     final pickResult = await FilePicker.platform.pickFiles(
       lockParentWindow: true,
       dialogTitle: "Select an image file".tr(),
@@ -407,9 +405,7 @@ Future<void> setGroupOrModIcon(
           _updateGroupIconProvider(ref, groupPath, targetDest);
 
           //Set folder icon in Explorer
-          if (SharedPrefUtils().isAutoGenerateFolderIcon()) {
-            await setFolderIcon(groupPath, targetDest);
-          }
+          await setFolderIcon(groupPath, targetDest);
         } catch (_) {}
       } else if (modPath != null) {
         try {
@@ -424,7 +420,6 @@ Future<void> setGroupOrModIcon(
         } catch (_) {}
       }
     }
-    ref.read(windowIsPinnedProvider.notifier).state = windowWasPinned;
   } else {
     try {
       final imgBytes = await Pasteboard.image;
@@ -437,9 +432,7 @@ Future<void> setGroupOrModIcon(
           _updateGroupIconProvider(ref, groupPath, targetDest);
 
           //Set folder icon in Explorer
-          if (SharedPrefUtils().isAutoGenerateFolderIcon()) {
-            await setFolderIcon(groupPath, targetDest);
-          }
+          await setFolderIcon(groupPath, targetDest);
         } else if (modPath != null) {
           final targetDest =
               isNoneMod
@@ -486,9 +479,7 @@ Future<void> unsetGroupOrModIcon(
       await sourceFile.delete();
 
       //Unset folder icon in Explorer
-      if (SharedPrefUtils().isAutoGenerateFolderIcon()) {
-        await unsetFolderIcon(groupPath);
-      }
+      await unsetFolderIcon(groupPath);
     } catch (_) {}
   } else {
     _updateModIconProvider(ref, groupPath, modPath, null);
@@ -2102,7 +2093,9 @@ bool _containsUtf16Le(Uint8List bytes, String str) {
 
     if (bytes[idx + 1] == second) {
       int j = 2;
-      while (j < needleLen && bytes[idx + j] == needle[j]) j++;
+      while (j < needleLen && bytes[idx + j] == needle[j]) {
+        j++;
+      }
       if (j == needleLen) return true;
     }
     idx++;

@@ -336,7 +336,7 @@ class SharedPrefUtils {
   int getBorderOpacity() {
     int? result = _prefs?.getInt(keyBorderOpacity);
     if (result == null) {
-      return 255;
+      return 75;
     } else {
       return result.clamp(0, 255).toInt();
     }
@@ -345,7 +345,7 @@ class SharedPrefUtils {
   double getWindowCornerRadius() {
     double? result = _prefs?.getDouble(keyWindowCornerRadius);
     if (result == null) {
-      return 25;
+      return 15;
     } else {
       return result.clamp(0, 50);
     }
@@ -538,33 +538,6 @@ class SharedPrefUtils {
     return result ??= false;
   }
 
-  Future<void> setAutoGenerateFolderIcon(bool value) async {
-    await _prefs?.setBool(keyAutoGenerateFolderIcon, value);
-  }
-
-  bool isAutoGenerateFolderIcon() {
-    bool? result = _prefs?.getBool(keyAutoGenerateFolderIcon);
-    return result ??= true;
-  }
-
-  Future<void> setAutoPinWindow(bool value) async {
-    await _prefs?.setBool(keyAutoPinWindow, value);
-  }
-
-  bool isAutoPinWindow() {
-    bool? result = _prefs?.getBool(keyAutoPinWindow);
-    return result ??= true;
-  }
-
-  Future<void> setShowMenuOutsideGame(bool value) async {
-    await _prefs?.setBool(keyShowMenuOutsideGame, value);
-  }
-
-  bool shouldShowMenuOutsideGame() {
-    bool? result = _prefs?.getBool(keyShowMenuOutsideGame);
-    return result ??= true;
-  }
-
   Future<void> setKeybindSimulateKeypress(bool value) async {
     await _prefs?.setBool(keyKeybindSimulateKeypress, value);
   }
@@ -626,8 +599,8 @@ class SharedPrefUtils {
 
   static const String keyOverallScale = "overallScale";
   static const String keyBgTransparency = "backgroundTransparency";
-  static const String keyBorderOpacity = "borderOpacity";
-  static const String keyWindowCornerRadius = "windowCornerRadius";
+  static const String keyBorderOpacity = "borderOpacityNew";
+  static const String keyWindowCornerRadius = "windowCornerRadiusNew";
 
   static const String keySortGroupMethod = "sortGroup";
 
@@ -649,11 +622,6 @@ class SharedPrefUtils {
   static const String keyGenshinUpdateMod = "genshinUpdateMod";
   static const String keyHsrUpdateMod = "hsrUpdateMod";
   static const String keyEndfieldUpdateMod = "endfieldUpdateMod";
-
-  static const String keyAutoGenerateFolderIcon = "autoFolderIco";
-
-  static const String keyAutoPinWindow = "autoPinWindoww";
-  static const String keyShowMenuOutsideGame = "showMenuOutsideGame";
 
   static const String keyKeybindSimulateKeypress = "keybindSimulateKeypress";
 

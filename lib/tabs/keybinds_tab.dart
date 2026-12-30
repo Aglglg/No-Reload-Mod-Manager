@@ -674,25 +674,6 @@ class _TabKeybindsState extends ConsumerState<TabKeybinds> with WindowListener {
                       },
                       label: 'Refresh'.tr(),
                     ),
-                    ref.watch(windowIsPinnedProvider)
-                        ? CustomMenuItem(
-                          scale: sss,
-                          onSelected:
-                              () =>
-                                  ref
-                                      .read(windowIsPinnedProvider.notifier)
-                                      .state = false,
-                          label: 'Unpin window'.tr(),
-                        )
-                        : CustomMenuItem(
-                          scale: sss,
-                          onSelected:
-                              () =>
-                                  ref
-                                      .read(windowIsPinnedProvider.notifier)
-                                      .state = true,
-                          label: 'Pin window'.tr(),
-                        ),
                     CustomMenuItem(
                       scale: sss,
                       onSelected: () async {

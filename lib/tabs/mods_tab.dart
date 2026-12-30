@@ -15,7 +15,6 @@ import 'package:no_reload_mod_manager/utils/external_editors.dart';
 import 'package:no_reload_mod_manager/utils/force_read_as_utf8.dart';
 import 'package:no_reload_mod_manager/utils/managedfolder_watcher.dart';
 import 'package:no_reload_mod_manager/utils/mod_manager.dart';
-import 'package:no_reload_mod_manager/utils/mod_navigator.dart';
 import 'package:no_reload_mod_manager/utils/rightclick_menu.dart';
 import 'package:no_reload_mod_manager/utils/state_providers.dart';
 import 'package:no_reload_mod_manager/utils/ui_dialogues.dart';
@@ -216,8 +215,7 @@ class ModContainer extends ConsumerStatefulWidget {
   ConsumerState<ModContainer> createState() => _ModContainerState();
 }
 
-class _ModContainerState extends ConsumerState<ModContainer>
-    with ModNavigationListener {
+class _ModContainerState extends ConsumerState<ModContainer> {
   bool isHovering = false;
   final TextEditingController _modNameTextFieldController =
       TextEditingController();
@@ -238,12 +236,10 @@ class _ModContainerState extends ConsumerState<ModContainer>
         getModName();
       });
     });
-    ModNavigationListener.addListener(this);
   }
 
   @override
   void dispose() {
-    ModNavigationListener.removeListener(this);
     modTextFieldFocusNode.dispose();
     _modNameTextFieldController.dispose();
     super.dispose();
@@ -318,15 +314,6 @@ class _ModContainerState extends ConsumerState<ModContainer>
                   label: 'Select'.tr(),
                   textColor: getAccentColor(ref),
                 ),
-                if (!ref.watch(windowIsPinnedProvider))
-                  CustomMenuItem(
-                    scale: sss,
-                    onSelected: () {
-                      if (!context.mounted) return;
-                      ref.read(windowIsPinnedProvider.notifier).state = true;
-                    },
-                    label: 'Add mods'.tr(),
-                  ),
                 CustomMenuItem.submenu(
                   label: 'Mod icon'.tr(),
                   scale: sss,
@@ -971,11 +958,7 @@ class _ModContainerState extends ConsumerState<ModContainer>
                         border: Border.all(
                           strokeAlign: BorderSide.strokeAlignInside,
                           color:
-                              (isHovering && !widget.isGrid) ||
-                                      (isHovering &&
-                                          widget.isGrid &&
-                                          !ref.watch(wasUsingKeyboard)) ||
-                                      (widget.isActiveInGrid && widget.isGrid)
+                              (widget.isActiveInGrid && widget.isGrid)
                                   ? Colors.white
                                   : widget
                                       .currentGroupData

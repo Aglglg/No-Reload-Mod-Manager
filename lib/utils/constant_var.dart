@@ -4,8 +4,8 @@ class ConstantVar {
   static const int explorerViewImageCacheWidth = 192;
   static const int groupImageCacheWidth = 192;
   static const int modImageCacheWidth = 320;
-  static const int minWindowWidth = 750;
-  static const int minWindowHeight = 412;
+  static const int minWindowWidth = 445;
+  static const int minWindowHeight = 713;
   static const String thisProcessName = "No_Reload_Mod_Manager.exe";
   static const String managedBackupExtension = "ini_managed_backup";
   static const String managedFolderName = "_MANAGED_";
@@ -135,6 +135,24 @@ enum TargetGame {
   Arknights_Endfield,
 }
 
-enum HotkeyKeyboard { altW, altS, altA, altD }
+enum HotkeyKeyboard {
+  altW('Alt+W'),
+  altS('Alt+S'),
+  altA('Alt+A'),
+  altD('Alt+D');
 
-enum HotkeyGamepad { none, lsB, lsA, lsRb, selectStart, lsRs }
+  const HotkeyKeyboard(this.label);
+  final String label;
+}
+
+enum HotkeyGamepad {
+  none('None'),
+  lsB('LeftStick+B'),
+  lsA('LeftStick+A'),
+  lsRb('LeftStick+RB'),
+  selectStart('Select+Start'),
+  lsRs('LeftStick+RightStick');
+
+  const HotkeyGamepad(this.label);
+  final String label;
+}

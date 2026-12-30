@@ -65,10 +65,8 @@ class _TabSettingsState extends ConsumerState<TabSettings> {
   }
 
   String _getRestoreInfoText() {
-    return ref.watch(windowIsPinnedProvider)
-        ? 'Drag & Drop mod folders here, so that the mod can be used again without mod manager.'
-            .tr()
-        : '${'Drag & Drop mod folders here, so that the mod can be used again without mod manager.'.tr()}\n\n${'Right-click and pin this window to use this.'.tr()}';
+    return 'Drag & Drop mod folders here, so that the mod can be used again without mod manager.'
+        .tr();
   }
 
   void _onModRestoreConfirm(List<Directory> modDirs, List<File> modArchives) {
@@ -146,25 +144,6 @@ class _TabSettingsState extends ConsumerState<TabSettings> {
               ),
               child: RightClickMenuRegion(
                 menuItems: [
-                  ref.watch(windowIsPinnedProvider)
-                      ? CustomMenuItem(
-                        scale: sss,
-                        onSelected:
-                            () =>
-                                ref
-                                    .read(windowIsPinnedProvider.notifier)
-                                    .state = false,
-                        label: 'Unpin window'.tr(),
-                      )
-                      : CustomMenuItem(
-                        scale: sss,
-                        onSelected:
-                            () =>
-                                ref
-                                    .read(windowIsPinnedProvider.notifier)
-                                    .state = true,
-                        label: 'Pin window'.tr(),
-                      ),
                   CustomMenuItem(
                     scale: sss,
                     onSelected: () async {
@@ -853,82 +832,6 @@ class _TabSettingsState extends ConsumerState<TabSettings> {
                         ],
                       ),
 
-                      Container(height: 10 * sss),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          SizedBox(
-                            height: 25 * sss,
-                            width: 35 * sss,
-                            child: FittedBox(
-                              fit: BoxFit.fill,
-                              child: Switch(
-                                value: ref.watch(isAutoPinWindowProvider),
-                                onChanged: (value) {
-                                  SharedPrefUtils().setAutoPinWindow(value);
-                                  ref
-                                      .read(isAutoPinWindowProvider.notifier)
-                                      .state = value;
-                                },
-                                activeColor: getAccentColor(ref),
-                                trackOutlineWidth: WidgetStatePropertyAll(0),
-                                trackOutlineColor: WidgetStatePropertyAll(
-                                  Colors.transparent,
-                                ),
-                              ),
-                            ),
-                          ),
-                          Container(width: 15 * sss),
-                          Text(
-                            'Auto pin window'.tr(),
-                            style: GoogleFonts.poppins(
-                              color: const Color.fromARGB(255, 255, 255, 255),
-                              fontSize: 12 * sss,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                          SizedBox(width: 40 * sss),
-                          SizedBox(
-                            height: 25 * sss,
-                            width: 35 * sss,
-                            child: FittedBox(
-                              fit: BoxFit.fill,
-                              child: Switch(
-                                value: ref.watch(
-                                  showMenuWhenTogglingOutsideGameProvider,
-                                ),
-                                onChanged: (value) {
-                                  SharedPrefUtils().setShowMenuOutsideGame(
-                                    value,
-                                  );
-                                  ref
-                                      .read(
-                                        showMenuWhenTogglingOutsideGameProvider
-                                            .notifier,
-                                      )
-                                      .state = value;
-                                },
-                                activeColor: getAccentColor(ref),
-                                trackOutlineWidth: WidgetStatePropertyAll(0),
-                                trackOutlineColor: WidgetStatePropertyAll(
-                                  Colors.transparent,
-                                ),
-                              ),
-                            ),
-                          ),
-                          Container(width: 15 * sss),
-                          Text(
-                            'Show Tray Menu when toggling outside the game'
-                                .tr(),
-                            style: GoogleFonts.poppins(
-                              color: const Color.fromARGB(255, 255, 255, 255),
-                              fontSize: 12 * sss,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ],
-                      ),
-
                       Container(height: 15 * sss),
                       Divider(
                         color: getAccentColor(ref, alpha: 127),
@@ -1253,8 +1156,6 @@ class _TabSettingsState extends ConsumerState<TabSettings> {
                       ElevatedButton(
                         onPressed: () async {
                           if (Platform.isWindows) {
-                            ref.read(windowIsPinnedProvider.notifier).state =
-                                false;
                             await autoUpdater.checkForUpdates();
                           } else if (Platform.isLinux) {
                             try {
@@ -1833,8 +1734,6 @@ class _GameSettingsState extends ConsumerState<GameSettings> {
 
   Future<void> _pickFolder() async {
     if (_isPickingFolder) return; // Prevent multiple triggers
-    bool wasPinned = ref.read(windowIsPinnedProvider);
-    ref.read(windowIsPinnedProvider.notifier).state = true;
     setState(() {
       _isPickingFolder = true;
     });
@@ -1862,9 +1761,6 @@ class _GameSettingsState extends ConsumerState<GameSettings> {
         await isModsPathValid(selectedDirectory);
       }
     } finally {
-      if (!wasPinned) {
-        ref.read(windowIsPinnedProvider.notifier).state = false;
-      }
       setState(() {
         _isPickingFolder = false;
       });
@@ -1966,6 +1862,7 @@ class _GameSettingsState extends ConsumerState<GameSettings> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
+          //GAME TITLE TEXT
           Text(
             _getTitleSettingText(),
             style: GoogleFonts.poppins(
@@ -1977,6 +1874,7 @@ class _GameSettingsState extends ConsumerState<GameSettings> {
 
           Container(height: 5 * sss),
 
+          //TARGET PROCESS & MODS PATH TEXT
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.center,
@@ -2009,6 +1907,7 @@ class _GameSettingsState extends ConsumerState<GameSettings> {
             ],
           ),
 
+          // TARGET PROCESS AND MODS PATH INPUT FIELD
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.center,
@@ -2193,6 +2092,8 @@ class _GameSettingsState extends ConsumerState<GameSettings> {
           ),
 
           Container(height: 15 * sss),
+
+          // UPDATE MOD BUTTON
           Row(
             children: [
               Expanded(
@@ -2458,39 +2359,6 @@ List<Widget> groupFolderIconSection(
           ),
         ),
       ),
-    ),
-    Container(height: 10 * sss),
-    Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        SizedBox(
-          height: 25 * sss,
-          width: 35 * sss,
-          child: FittedBox(
-            fit: BoxFit.fill,
-            child: Switch(
-              value: ref.watch(isAutoGenerateFolderIconProvider),
-              onChanged: (value) {
-                SharedPrefUtils().setAutoGenerateFolderIcon(value);
-                ref.read(isAutoGenerateFolderIconProvider.notifier).state =
-                    value;
-              },
-              activeColor: getAccentColor(ref),
-              trackOutlineWidth: WidgetStatePropertyAll(0),
-              trackOutlineColor: WidgetStatePropertyAll(Colors.transparent),
-            ),
-          ),
-        ),
-        Container(width: 15 * sss),
-        Text(
-          'Auto generate folder icon when changing group icon'.tr(),
-          style: GoogleFonts.poppins(
-            color: const Color.fromARGB(255, 255, 255, 255),
-            fontSize: 12 * sss,
-            fontWeight: FontWeight.w500,
-          ),
-        ),
-      ],
     ),
     Container(height: 15 * sss),
     Divider(color: getAccentColor(ref, alpha: 127), thickness: 1 * sss),

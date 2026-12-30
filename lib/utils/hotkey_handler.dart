@@ -108,3 +108,10 @@ final HotKey _hotKeyAltT = HotKey(
   modifiers: [HotKeyModifier.alt],
   scope: HotKeyScope.system,
 );
+
+//TODO
+// final HotKey _hotKeyCtrlMinus = HotKey(
+//   key: PhysicalKeyboardKey.key,
+//   modifiers: [HotKeyModifier.alt],
+//   scope: HotKeyScope.system,
+// );

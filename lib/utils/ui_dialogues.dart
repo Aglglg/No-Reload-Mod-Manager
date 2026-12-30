@@ -1845,6 +1845,7 @@ class _UpdateModDialogState extends ConsumerState<UpdateModDialog> {
                   PointerDeviceKind.mouse,
                   PointerDeviceKind.trackpad,
                 },
+                scrollbars: false,
               ),
               child: SingleChildScrollView(
                 controller: _scrollController,

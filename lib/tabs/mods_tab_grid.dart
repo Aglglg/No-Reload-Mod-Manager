@@ -19,7 +19,6 @@ import 'package:no_reload_mod_manager/utils/external_editors.dart';
 import 'package:no_reload_mod_manager/utils/keypress_simulator_manager.dart';
 import 'package:no_reload_mod_manager/utils/managedfolder_watcher.dart';
 import 'package:no_reload_mod_manager/utils/mod_manager.dart';
-import 'package:no_reload_mod_manager/utils/mod_navigator.dart';
 import 'package:no_reload_mod_manager/utils/mod_searcher.dart';
 import 'package:no_reload_mod_manager/utils/rightclick_menu.dart';
 import 'package:no_reload_mod_manager/utils/shared_pref.dart';
@@ -37,8 +36,7 @@ class TabModsGrid extends ConsumerStatefulWidget {
   ConsumerState<TabModsGrid> createState() => _TabModsGridState();
 }
 
-class _TabModsGridState extends ConsumerState<TabModsGrid>
-    with ModNavigationListener {
+class _TabModsGridState extends ConsumerState<TabModsGrid> {
   final searchController = TextEditingController();
   final searchFocus = FocusNode();
   String getTextDragAndDrop() {
@@ -46,11 +44,9 @@ class _TabModsGridState extends ConsumerState<TabModsGrid>
     if (ref.watch(modGroupDataProvider).isEmpty) {
       text = "Right-click and add group, then you can add mods.".tr();
     } else {
-      if (ref.watch(windowIsPinnedProvider)) {
-        text =
-            'Drag & Drop mod folders here to add mods to this group (1 folder = 1 mod).'
-                .tr();
-      }
+      text =
+          'Drag & Drop mod folders here to add mods to this group (1 folder = 1 mod).'
+              .tr();
     }
     return text;
   }
@@ -63,12 +59,10 @@ class _TabModsGridState extends ConsumerState<TabModsGrid>
         searchFocus.requestFocus();
       }
     });
-    ModNavigationListener.addListener(this);
   }
 
   @override
   void dispose() {
-    ModNavigationListener.removeListener(this);
     searchController.dispose();
     searchFocus.dispose();
     super.dispose();
@@ -81,8 +75,7 @@ class _TabModsGridState extends ConsumerState<TabModsGrid>
       children: [
         Stack(
           children: [
-            if (ref.watch(windowIsPinnedProvider) ||
-                ref.watch(modGroupDataProvider).isEmpty)
+            if (ref.watch(modGroupDataProvider).isEmpty)
               Align(
                 alignment:
                     ref.watch(modGroupDataProvider).isNotEmpty
@@ -102,10 +95,7 @@ class _TabModsGridState extends ConsumerState<TabModsGrid>
                       overflow: TextOverflow.ellipsis,
                       softWrap: false,
                       style: GoogleFonts.poppins(
-                        color:
-                            ref.watch(windowIsPinnedProvider)
-                                ? getAccentColor(ref)
-                                : const Color.fromARGB(127, 255, 255, 255),
+                        color: getAccentColor(ref),
                         fontSize: 12 * sss,
                         fontWeight: FontWeight.w500,
                       ),
@@ -117,7 +107,7 @@ class _TabModsGridState extends ConsumerState<TabModsGrid>
             if (ref.watch(modGroupDataProvider).isNotEmpty)
               Padding(
                 padding: EdgeInsets.only(
-                  top: ref.watch(windowIsPinnedProvider) ? 103 * sss : 78 * sss,
+                  top: 103 * sss,
                   right: 45 * sss,
                   left: 45 * sss,
                   bottom: 40 * sss,
@@ -130,8 +120,7 @@ class _TabModsGridState extends ConsumerState<TabModsGrid>
             if (ref.watch(modGroupDataProvider).isNotEmpty)
               Padding(
                 padding: EdgeInsets.only(
-                  top:
-                      ref.watch(windowIsPinnedProvider) ? 235 * sss : 210 * sss,
+                  top: 235 * sss,
                   right: 45 * sss,
                   left: 45 * sss,
                   bottom: 45 * sss,
@@ -197,16 +186,6 @@ class _TabModsGridState extends ConsumerState<TabModsGrid>
       ],
     );
   }
-
-  @override
-  void onKeyEvent(KeyEvent value, Controller? controller) {
-    if (value.physicalKey == PhysicalKeyboardKey.space &&
-        ref.read(tabIndexProvider) == 1 &&
-        ref.read(modGroupDataProvider).isNotEmpty) {
-      ref.read(searchBarShownProvider.notifier).state =
-          !ref.read(searchBarShownProvider);
-    }
-  }
 }
 
 class ModAreaGrid extends ConsumerStatefulWidget {
@@ -217,8 +196,7 @@ class ModAreaGrid extends ConsumerStatefulWidget {
   ConsumerState<ModAreaGrid> createState() => _ModAreaGridState();
 }
 
-class _ModAreaGridState extends ConsumerState<ModAreaGrid>
-    with ModNavigationListener {
+class _ModAreaGridState extends ConsumerState<ModAreaGrid> {
   int indexOfActiveGridMod = -1;
   double widgetWidth = 0;
   bool mouseWasMoved = false;
@@ -237,12 +215,10 @@ class _ModAreaGridState extends ConsumerState<ModAreaGrid>
         _scrollToItem(widget.currentGroupData.previousSelectedModOnGroup.last);
       });
     });
-    ModNavigationListener.addListener(this);
   }
 
   @override
   void dispose() {
-    ModNavigationListener.removeListener(this);
     _scrollController.dispose();
     super.dispose();
   }
@@ -386,70 +362,6 @@ class _ModAreaGridState extends ConsumerState<ModAreaGrid>
       ),
     );
   }
-
-  @override
-  void onKeyEvent(KeyEvent value, Controller? controller) {
-    double sss = ref.read(zoomScaleProvider);
-    int itemsPerLine =
-        ((widgetWidth + (8 * sss)) / ((156.816 * sss) + (8 * sss))).floor();
-    if (mouseWasMoved) {
-      setState(() {
-        mouseWasMoved = false;
-      });
-    }
-
-    if (ref.read(tabIndexProvider) == 1) {
-      if (value.physicalKey == PhysicalKeyboardKey.keyD ||
-          value.physicalKey == PhysicalKeyboardKey.keyA ||
-          value.physicalKey == PhysicalKeyboardKey.keyW ||
-          value.physicalKey == PhysicalKeyboardKey.keyS) {
-        ref.read(wasUsingKeyboard.notifier).state = true;
-      }
-      if (value.physicalKey == PhysicalKeyboardKey.keyD) {
-        setState(() {
-          if (indexOfActiveGridMod >=
-              widget.currentGroupData.modsInGroup.length - 1) {
-            indexOfActiveGridMod = 0;
-          } else {
-            indexOfActiveGridMod = indexOfActiveGridMod + 1;
-          }
-        });
-        _scrollToItem(indexOfActiveGridMod);
-      } else if (value.physicalKey == PhysicalKeyboardKey.keyA) {
-        setState(() {
-          if (indexOfActiveGridMod <= 0) {
-            indexOfActiveGridMod =
-                widget.currentGroupData.modsInGroup.length - 1;
-          } else {
-            indexOfActiveGridMod = indexOfActiveGridMod - 1;
-          }
-        });
-        _scrollToItem(indexOfActiveGridMod);
-      } else if (value.physicalKey == PhysicalKeyboardKey.keyW) {
-        int targetIndex = indexOfActiveGridMod - itemsPerLine;
-        if (targetIndex < 0) {
-          targetIndex = widget.currentGroupData.modsInGroup.length - 1;
-        }
-        setState(() {
-          indexOfActiveGridMod = targetIndex;
-        });
-        _scrollToItem(indexOfActiveGridMod);
-      } else if (value.physicalKey == PhysicalKeyboardKey.keyS) {
-        int targetIndex = indexOfActiveGridMod + itemsPerLine;
-        if (targetIndex > widget.currentGroupData.modsInGroup.length - 1) {
-          targetIndex = widget.currentGroupData.modsInGroup.length - 1;
-        }
-        if (indexOfActiveGridMod ==
-            widget.currentGroupData.modsInGroup.length - 1) {
-          targetIndex = 0;
-        }
-        setState(() {
-          indexOfActiveGridMod = targetIndex;
-        });
-        _scrollToItem(indexOfActiveGridMod);
-      }
-    }
-  }
 }
 
 class GroupAreaGrid extends ConsumerStatefulWidget {
@@ -461,7 +373,7 @@ class GroupAreaGrid extends ConsumerStatefulWidget {
 }
 
 class _GroupAreaState extends ConsumerState<GroupAreaGrid>
-    with ModNavigationListener, ModSearcherListener, WindowListener {
+    with ModSearcherListener, WindowListener {
   final CarouselSliderController _carouselSliderGroupController =
       CarouselSliderController();
   final TextEditingController _groupNameTextFieldController =
@@ -478,7 +390,6 @@ class _GroupAreaState extends ConsumerState<GroupAreaGrid>
   void initState() {
     super.initState();
     getCurrentGroupName(widget.initialGroupIndex, calledFromInitState: true);
-    ModNavigationListener.addListener(this);
     ModSearcherListener.addListener(this);
     windowManager.addListener(this);
     onWindowResize();
@@ -486,7 +397,6 @@ class _GroupAreaState extends ConsumerState<GroupAreaGrid>
 
   @override
   void dispose() {
-    ModNavigationListener.removeListener(this);
     ModSearcherListener.removeListener(this);
     groupTextFieldFocusNode.dispose();
     _groupNameTextFieldController.dispose();
@@ -1624,23 +1534,6 @@ class _GroupAreaState extends ConsumerState<GroupAreaGrid>
         ),
       ],
     );
-  }
-
-  @override
-  void onKeyEvent(KeyEvent value, Controller? controller) {
-    if (ref.read(tabIndexProvider) == 1) {
-      if (value.physicalKey == PhysicalKeyboardKey.keyE) {
-        _carouselSliderGroupController.nextPage(
-          duration: Duration(milliseconds: 150),
-          curve: Curves.easeOut,
-        );
-      } else if (value.physicalKey == PhysicalKeyboardKey.keyQ) {
-        _carouselSliderGroupController.previousPage(
-          duration: Duration(milliseconds: 150),
-          curve: Curves.easeOut,
-        );
-      }
-    }
   }
 
   @override
