@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:ui';
 
 import 'package:auto_updater/auto_updater.dart';
 import 'package:bitsdojo_window/bitsdojo_window.dart';
@@ -10,6 +11,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:no_reload_mod_manager/linux_wine_helper/linux_wine_helper_client.dart';
 import 'package:no_reload_mod_manager/main.dart';
+import 'package:no_reload_mod_manager/navigation/nav_item.dart';
+import 'package:no_reload_mod_manager/navigation/nav_slider.dart';
 import 'package:no_reload_mod_manager/utils/constant_var.dart';
 import 'package:no_reload_mod_manager/utils/detect_game_wine.dart';
 import 'package:no_reload_mod_manager/utils/languages_name.dart';
@@ -19,10 +22,13 @@ import 'package:no_reload_mod_manager/utils/shared_pref.dart';
 import 'package:no_reload_mod_manager/utils/state_providers.dart';
 import 'package:no_reload_mod_manager/utils/ui_dialogues.dart';
 import 'package:no_reload_mod_manager/widget_prefab/widget_prefab.dart';
-import 'package:path/path.dart' as p;
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:window_manager/window_manager.dart';
 
+/// TODO:
+/// Translation & better wordings
+/// gamepad nav
 class SettingsPage extends ConsumerStatefulWidget {
   const SettingsPage({super.key});
 
@@ -30,10 +36,14 @@ class SettingsPage extends ConsumerStatefulWidget {
   ConsumerState<SettingsPage> createState() => _SettingsPageState();
 }
 
-class _SettingsPageState extends ConsumerState<SettingsPage> {
+class _SettingsPageState extends ConsumerState<SettingsPage>
+    with SingleTickerProviderStateMixin {
   @override
   void initState() {
     super.initState();
+    _animController.forward();
+
+    _getAppVersion();
     _modsFolderFieldController = TextEditingController();
     _targetProcessFieldController = TextEditingController();
     _accentColorTextController = TextEditingController();
@@ -57,6 +67,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
 
   @override
   void dispose() {
+    _animController.dispose();
     _modsFolderFieldController.dispose();
     _targetProcessFieldController.dispose();
     _accentColorTextController.dispose();
@@ -72,706 +83,899 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
   @override
   Widget build(BuildContext context) {
     final sss = ref.watch(zoomScaleProvider);
+
+    var index = 0;
+    Widget enter({required Widget child}) =>
+        EntranceItem(index: index++, controller: _animController, child: child);
+
     //Called from Column's child
     return Expanded(
-      child: Padding(
-        padding: EdgeInsets.only(
-          top: 5 * sss,
-          bottom: 17 * sss,
-          left: 20 * sss,
-          right: 20 * sss,
-        ),
-        child: ListView(
-          children: [
-            /// SETUP ///
-            Row(
-              children: [
-                Padding(
-                  padding: EdgeInsets.only(left: 5 * sss),
-                  child: Text(
-                    "Setup",
-                    style: GoogleFonts.inter(
-                      color: Colors.white,
-                      fontSize: 14 * sss,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-                SizedBox(width: 10 * sss),
-                Expanded(
-                  child: Divider(
-                    thickness: 1.5 * sss,
-                    height: 0,
-                    color: const Color.fromARGB(75, 255, 255, 255),
-                  ),
-                ),
-              ],
+      child: Stack(
+        children: [
+          Align(
+            alignment: Alignment.bottomCenter,
+            child: Text(
+              appVersion,
+              style: GoogleFonts.inter(
+                color: const Color.fromARGB(175, 255, 255, 255),
+                fontSize: 9 * sss,
+                fontWeight: FontWeight.w400,
+              ),
             ),
-            SizedBox(height: 17 * sss),
-            StylizedTextField(
-              ref: ref,
-              sss: sss,
-              controller: _modsFolderFieldController,
-              labelText: "Mods Folder",
-              hintText: _getModsPathHintText(),
-              errorText: _modsFolderFieldErrorText,
-              suffixIcon: Icons.folder_outlined,
-              onSuffixIconClick: _pickModsFolder,
-              onChanged: (value) async {
-                _saveModsFolderPath(value);
-                await _validateModsFolderField(value);
-              },
-              inputFormatters: [
-                FilteringTextInputFormatter.deny(
-                  RegExp('["\'\n\r\u0085\u2028\u2029]'),
-                ),
-              ],
-            ),
-            SizedBox(height: 18 * sss),
-            StylizedTextField(
-              ref: ref,
-              sss: sss,
-              controller: _targetProcessFieldController,
-              labelText: "Target Process",
-              hintText: _getTargetProcessHintText(),
-            ),
-            SizedBox(height: 15 * sss),
-            StylizedElevatedButton(
-              title: "Manage Mods".tr(),
-              onPressed: _onManageModsClicked,
-              sss: sss,
-              ref: ref,
-            ),
-            SizedBox(height: 17 * sss),
-
-            /// LINUX ///
-            if (Platform.isWindows) ...[
-              Row(
+          ),
+          Padding(
+            padding: EdgeInsets.only(top: 5 * sss, bottom: 17 * sss),
+            child: ScrollConfiguration(
+              behavior: ScrollConfiguration.of(context).copyWith(
+                dragDevices: {
+                  PointerDeviceKind.touch,
+                  PointerDeviceKind.mouse,
+                  PointerDeviceKind.trackpad,
+                },
+                scrollbars: false,
+              ),
+              child: ListView(
+                padding: EdgeInsets.only(left: 20 * sss, right: 20 * sss),
                 children: [
-                  Padding(
-                    padding: EdgeInsets.only(left: 5 * sss),
-                    child: Text(
-                      "Linux",
-                      style: GoogleFonts.inter(
-                        color: Colors.white,
-                        fontSize: 14 * sss,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
+                  /// EMPTY NAV ITEM ///
+                  NavItem(
+                    onConfirm: () {},
+                    builder: (ctx, isSelected) => SizedBox(),
                   ),
-                  SizedBox(width: 10 * sss),
-                  Expanded(
-                    child: Divider(
-                      thickness: 1.5 * sss,
-                      height: 0,
-                      color: const Color.fromARGB(75, 255, 255, 255),
-                    ),
-                  ),
-                ],
-              ),
-              SizedBox(height: 13 * sss),
-              StylizedElevatedButton(
-                title: 'Connect to Wine Helper'.tr(),
-                onPressed:
-                    _helperState == WineHelperState.connecting
-                        ? null
-                        : _onConnectHelperClicked,
-                ref: ref,
-                sss: sss,
-              ),
-              SizedBox(height: 2 * sss),
-              Padding(
-                padding: EdgeInsets.only(left: 25 * sss),
-                child: Text(
-                  _wineHelperStatusText(),
-                  style: GoogleFonts.inter(
-                    color: _wineHelperStatusColor(),
-                    fontSize: 11 * sss,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ),
-              SizedBox(height: 15 * sss),
-              StylizedLabeledBox(
-                title: "Note",
-                sss: sss,
-                child: Text(
-                  "If the hotkey (Alt+W by default) does nothing in-game".tr(),
-                  style: GoogleFonts.inter(
-                    color: const Color.fromARGB(175, 255, 255, 255),
-                    fontSize: 11 * sss,
-                    fontWeight: FontWeight.w400,
-                  ),
-                ),
-              ),
-              SizedBox(height: 17 * sss),
-            ],
 
-            /// EXTRA TOOLS ///
-            Row(
-              children: [
-                Padding(
-                  padding: EdgeInsets.only(left: 5 * sss),
-                  child: Text(
-                    "Extra Tools",
-                    style: GoogleFonts.inter(
-                      color: Colors.white,
-                      fontSize: 14 * sss,
-                      fontWeight: FontWeight.w600,
+                  /// SETUP ///
+                  Row(
+                    children: [
+                      enter(
+                        child: Padding(
+                          padding: EdgeInsets.only(left: 5 * sss),
+                          child: Text(
+                            "Setup",
+                            style: GoogleFonts.inter(
+                              color: Colors.white,
+                              fontSize: 14 * sss,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ),
+                      SizedBox(width: 10 * sss),
+                      Expanded(
+                        child: enter(
+                          child: Divider(
+                            thickness: 1.5 * sss,
+                            height: 0,
+                            color: const Color.fromARGB(75, 255, 255, 255),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  SizedBox(height: 17 * sss),
+                  enter(
+                    child: StylizedTextField(
+                      ref: ref,
+                      sss: sss,
+                      controller: _modsFolderFieldController,
+                      labelText: "Mods Folder",
+                      tooltipMessage: 'Select your "Mods" folder.',
+                      hintText: _getModsPathHintText(),
+                      errorText: _modsFolderFieldErrorText,
+                      suffixIcon: Icons.folder_outlined,
+                      onSuffixIconClick: _pickModsFolder,
+                      onChanged: (value) async {
+                        _saveModsFolderPath(value);
+                        await _validateModsFolderField(value);
+                      },
+                      inputFormatters: [
+                        FilteringTextInputFormatter.deny(
+                          RegExp('["\'\n\r\u0085\u2028\u2029]'),
+                        ),
+                      ],
                     ),
                   ),
-                ),
-                SizedBox(width: 10 * sss),
-                Expanded(
-                  child: Divider(
-                    thickness: 1.5 * sss,
-                    height: 0,
-                    color: const Color.fromARGB(75, 255, 255, 255),
+                  SizedBox(height: 18 * sss),
+                  enter(
+                    child: StylizedTextField(
+                      ref: ref,
+                      sss: sss,
+                      controller: _targetProcessFieldController,
+                      labelText: "Target Process",
+                      tooltipMessage:
+                          "Will only be used so that Alt+W will immediately open the window for the correct game, instead of asking you first.",
+                      hintText: _getTargetProcessHintText(),
+                    ),
                   ),
-                ),
-              ],
-            ),
-            SizedBox(height: 13 * sss),
-            StylizedElevatedButton(
-              title: "Save Mod Customizations".tr(),
-              onPressed: _onSaveModsCustomizationsClicked,
-              sss: sss,
-              ref: ref,
-            ),
-            SizedBox(height: 15 * sss),
-            Stack(
-              children: [
-                SizedBox(
-                  height: 110 * sss,
-                  child: Stack(
-                    children: [
-                      if (!ref.watch(alertDialogShownProvider))
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(10 * sss),
-                          child: ModsDropZone(
-                            dialogTitleText: "Restore mods".tr(),
-                            forRestorer: true,
-                            onConfirmFunction: _onModRestoreConfirm,
-                            additionalContent: TextSpan(
-                              text:
-                                  "\n${'Restoring mods will remove mod manager\'s specific lines, so that it can be used again without mod manager.'.tr()}",
+                  SizedBox(height: 15 * sss),
+                  enter(
+                    child: StylizedElevatedButton(
+                      title: "Manage Mods".tr(),
+                      onPressed: _onManageModsClicked,
+                      tooltipMessage:
+                          "Do this after you add, remove, and edit mods. Will modify mods so it can be switched without reload.",
+                      sss: sss,
+                      ref: ref,
+                    ),
+                  ),
+                  SizedBox(height: 17 * sss),
+
+                  /// LINUX ///
+                  if (Platform.isLinux) ...[
+                    Row(
+                      children: [
+                        enter(
+                          child: Padding(
+                            padding: EdgeInsets.only(left: 5 * sss),
+                            child: Text(
+                              "Linux",
                               style: GoogleFonts.inter(
-                                color: const Color.fromARGB(255, 189, 170, 0),
+                                color: Colors.white,
+                                fontSize: 14 * sss,
                                 fontWeight: FontWeight.w600,
-                                fontSize: 14,
                               ),
                             ),
                           ),
                         ),
-                      Center(
+                        SizedBox(width: 10 * sss),
+                        Expanded(
+                          child: enter(
+                            child: Divider(
+                              thickness: 1.5 * sss,
+                              height: 0,
+                              color: const Color.fromARGB(75, 255, 255, 255),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    SizedBox(height: 13 * sss),
+                    enter(
+                      child: StylizedElevatedButton(
+                        title: 'Connect to Wine Helper'.tr(),
+                        onPressed:
+                            _helperState == WineHelperState.connecting
+                                ? null
+                                : _onConnectHelperClicked,
+                        ref: ref,
+                        sss: sss,
+                      ),
+                    ),
+                    SizedBox(height: 2 * sss),
+                    enter(
+                      child: Padding(
+                        padding: EdgeInsets.only(left: 25 * sss),
+                        child: Text(
+                          _wineHelperStatusText(),
+                          style: GoogleFonts.inter(
+                            color: _wineHelperStatusColor(),
+                            fontSize: 11 * sss,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ),
+                    ),
+                    SizedBox(height: 15 * sss),
+                    enter(
+                      child: StylizedLabeledBox(
+                        title: "Note",
+                        sss: sss,
+                        child: enter(
+                          child: Text(
+                            "If the hotkey (Alt+W by default) does nothing in-game"
+                                .tr(),
+                            style: GoogleFonts.inter(
+                              color: const Color.fromARGB(175, 255, 255, 255),
+                              fontSize: 11 * sss,
+                              fontWeight: FontWeight.w400,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    SizedBox(height: 17 * sss),
+                  ],
+
+                  /// EXTRA TOOLS ///
+                  Row(
+                    children: [
+                      enter(
                         child: Padding(
-                          padding: EdgeInsets.all(15 * sss),
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
+                          padding: EdgeInsets.only(left: 5 * sss),
+                          child: Text(
+                            "Extra Tools",
+                            style: GoogleFonts.inter(
+                              color: Colors.white,
+                              fontSize: 14 * sss,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ),
+                      SizedBox(width: 10 * sss),
+                      Expanded(
+                        child: enter(
+                          child: Divider(
+                            thickness: 1.5 * sss,
+                            height: 0,
+                            color: const Color.fromARGB(75, 255, 255, 255),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  SizedBox(height: 13 * sss),
+                  enter(
+                    child: StylizedElevatedButton(
+                      title: "Save Mod Customizations".tr(),
+                      tooltipMessage:
+                          "Make your current mod toggles the mods' defaults.\nWon't reset your toggles when mods are disabled.",
+                      onPressed: _onSaveModsCustomizationsClicked,
+                      sss: sss,
+                      ref: ref,
+                    ),
+                  ),
+                  SizedBox(height: 15 * sss),
+                  Stack(
+                    children: [
+                      enter(
+                        child: SizedBox(
+                          height: 110 * sss,
+                          child: Stack(
                             children: [
-                              Icon(
-                                Icons.folder_outlined,
-                                color: const Color.fromARGB(127, 255, 255, 255),
-                                size: 20 * sss,
-                              ),
-                              Text(
-                                'Drop mod folders here to remove mod manager lines from ini files. Your own edits stay.\nDo this before uninstalling or sharing your mods.'
-                                    .tr(),
-                                textAlign: TextAlign.center,
-                                style: GoogleFonts.inter(
-                                  color: const Color.fromARGB(
-                                    175,
-                                    255,
-                                    255,
-                                    255,
+                              if (!ref.watch(alertDialogShownProvider))
+                                ClipRRect(
+                                  borderRadius: BorderRadius.circular(10 * sss),
+                                  child: ModsDropZone(
+                                    dialogTitleText: "Restore mods".tr(),
+                                    forRestorer: true,
+                                    onConfirmFunction: _onModRestoreConfirm,
+                                    additionalContent: TextSpan(
+                                      text:
+                                          "\n${'Restoring mods will remove mod manager\'s specific lines, so that it can be used again without mod manager.'.tr()}",
+                                      style: GoogleFonts.inter(
+                                        color: const Color.fromARGB(
+                                          255,
+                                          189,
+                                          170,
+                                          0,
+                                        ),
+                                        fontWeight: FontWeight.w600,
+                                        fontSize: 14,
+                                      ),
+                                    ),
                                   ),
-                                  fontSize: 11 * sss,
-                                  fontWeight: FontWeight.w400,
+                                ),
+                              Center(
+                                child: Padding(
+                                  padding: EdgeInsets.all(15 * sss),
+                                  child: Column(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Icon(
+                                        Icons.folder_outlined,
+                                        color: const Color.fromARGB(
+                                          127,
+                                          255,
+                                          255,
+                                          255,
+                                        ),
+                                        size: 20 * sss,
+                                      ),
+                                      Text(
+                                        'Drop mod folders here to remove mod manager lines from ini files. Your own edits stay.\nDo this before uninstalling or sharing your mods.'
+                                            .tr(),
+                                        textAlign: TextAlign.center,
+                                        style: GoogleFonts.inter(
+                                          color: const Color.fromARGB(
+                                            175,
+                                            255,
+                                            255,
+                                            255,
+                                          ),
+                                          fontSize: 11 * sss,
+                                          fontWeight: FontWeight.w400,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
                                 ),
                               ),
                             ],
                           ),
                         ),
                       ),
+                      enter(
+                        child: StylizedLabeledBox(
+                          title: "Restorer".tr(),
+                          borderType: BorderType.dashed,
+                          padding: EdgeInsets.symmetric(horizontal: 25 * sss),
+                          sss: sss,
+                          child: SizedBox(height: 110 * sss),
+                        ),
+                      ),
                     ],
                   ),
-                ),
-                StylizedLabeledBox(
-                  title: "Restorer".tr(),
-                  borderType: BorderType.dashed,
-                  padding: EdgeInsets.symmetric(horizontal: 25 * sss),
-                  sss: sss,
-                  child: SizedBox(height: 110 * sss),
-                ),
-              ],
-            ),
-            SizedBox(height: 17 * sss),
+                  SizedBox(height: 17 * sss),
 
-            /// SHORTCUTS ///
-            Row(
-              children: [
-                Padding(
-                  padding: EdgeInsets.only(left: 5 * sss),
-                  child: Text(
-                    "Window Shortcuts",
-                    style: GoogleFonts.inter(
-                      color: Colors.white,
-                      fontSize: 14 * sss,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-                SizedBox(width: 10 * sss),
-                Expanded(
-                  child: Divider(
-                    thickness: 1.5 * sss,
-                    height: 0,
-                    color: const Color.fromARGB(75, 255, 255, 255),
-                  ),
-                ),
-              ],
-            ),
-            SizedBox(height: 13 * sss),
-            Row(
-              children: [
-                Expanded(
-                  child: StylizedDropdown(
-                    ref: ref,
-                    sss: sss,
-                    labelText: 'Keyboard',
-                    items:
-                        HotkeyKeyboard.values
-                            .map((hotkey) => hotkey.label)
-                            .toList(),
-                    selectedItem: ref.watch(hotkeyKeyboardProvider).label,
-                    onChanged: (value) {
-                      if (value == null) return;
-                      final hotkey = HotkeyKeyboard.values.firstWhere(
-                        (h) => h.label == value,
-                      );
-                      ref.read(hotkeyKeyboardProvider.notifier).state = hotkey;
-                      SharedPrefUtils().setHotkeyKeyboard(hotkey);
-                    },
-                  ),
-                ),
-                SizedBox(width: 13 * sss),
-                Expanded(
-                  child: StylizedDropdown(
-                    ref: ref,
-                    sss: sss,
-                    labelText: 'Gamepad',
-                    items:
-                        HotkeyGamepad.values
-                            .map((hotkey) => hotkey.label)
-                            .toList(),
-                    selectedItem: ref.watch(hotkeyGamepadProvider).label,
-                    onChanged: (value) {
-                      if (value == null) return;
-                      final hotkey = HotkeyGamepad.values.firstWhere(
-                        (h) => h.label == value,
-                      );
-                      ref.read(hotkeyGamepadProvider.notifier).state = hotkey;
-                      SharedPrefUtils().setHotkeyGamepad(hotkey);
-                    },
-                  ),
-                ),
-              ],
-            ),
-            SizedBox(height: 17 * sss),
-
-            /// APPEARANCE ///
-            Row(
-              children: [
-                Padding(
-                  padding: EdgeInsets.only(left: 5 * sss),
-                  child: Text(
-                    "Appearance",
-                    style: GoogleFonts.inter(
-                      color: Colors.white,
-                      fontSize: 14 * sss,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-                SizedBox(width: 10 * sss),
-                Expanded(
-                  child: Divider(
-                    thickness: 1.5 * sss,
-                    height: 0,
-                    color: const Color.fromARGB(75, 255, 255, 255),
-                  ),
-                ),
-              ],
-            ),
-            SizedBox(height: 13 * sss),
-            Padding(
-              padding: EdgeInsets.only(left: 25 * sss),
-              child: Text(
-                'Overall Scale'.tr(),
-                style: GoogleFonts.inter(
-                  color: const Color.fromARGB(175, 255, 255, 255),
-                  fontSize: 11 * sss,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-            ),
-            Row(
-              children: [
-                Padding(
-                  padding: EdgeInsets.only(left: 9 * sss),
-                  child: Text(
-                    "Ctrl+-",
-                    style: GoogleFonts.inter(
-                      color: const Color.fromARGB(175, 255, 255, 255),
-                      fontSize: 10 * sss,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ),
-                Expanded(
-                  child: SliderTheme(
-                    data: SliderTheme.of(context).copyWith(
-                      trackHeight: 1.5 * sss,
-                      thumbShape: RoundSliderThumbShape(
-                        enabledThumbRadius: 7.0 * sss,
+                  /// SHORTCUTS ///
+                  Row(
+                    children: [
+                      enter(
+                        child: Padding(
+                          padding: EdgeInsets.only(left: 5 * sss),
+                          child: Text(
+                            "Window Shortcuts",
+                            style: GoogleFonts.inter(
+                              color: Colors.white,
+                              fontSize: 14 * sss,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
                       ),
-                      padding: EdgeInsets.symmetric(
-                        horizontal: 10 * sss,
-                        vertical: 5 * sss,
+                      SizedBox(width: 10 * sss),
+                      Expanded(
+                        child: enter(
+                          child: Divider(
+                            thickness: 1.5 * sss,
+                            height: 0,
+                            color: const Color.fromARGB(75, 255, 255, 255),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  SizedBox(height: 13 * sss),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: enter(
+                          child: StylizedDropdown(
+                            ref: ref,
+                            sss: sss,
+                            labelText: 'Keyboard',
+                            items:
+                                HotkeyKeyboard.values
+                                    .map((hotkey) => hotkey.label)
+                                    .toList(),
+                            selectedItem:
+                                ref.watch(hotkeyKeyboardProvider).label,
+                            onChanged: (value) {
+                              if (value == null) return;
+                              final hotkey = HotkeyKeyboard.values.firstWhere(
+                                (h) => h.label == value,
+                              );
+                              ref.read(hotkeyKeyboardProvider.notifier).state =
+                                  hotkey;
+                              SharedPrefUtils().setHotkeyKeyboard(hotkey);
+                            },
+                          ),
+                        ),
+                      ),
+                      SizedBox(width: 13 * sss),
+                      Expanded(
+                        child: enter(
+                          child: StylizedDropdown(
+                            ref: ref,
+                            sss: sss,
+                            labelText: 'Gamepad',
+                            items:
+                                HotkeyGamepad.values
+                                    .map((hotkey) => hotkey.label)
+                                    .toList(),
+                            selectedItem:
+                                ref.watch(hotkeyGamepadProvider).label,
+                            onChanged: (value) {
+                              if (value == null) return;
+                              final hotkey = HotkeyGamepad.values.firstWhere(
+                                (h) => h.label == value,
+                              );
+                              ref.read(hotkeyGamepadProvider.notifier).state =
+                                  hotkey;
+                              SharedPrefUtils().setHotkeyGamepad(hotkey);
+                            },
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  SizedBox(height: 17 * sss),
+
+                  /// APPEARANCE ///
+                  Row(
+                    children: [
+                      enter(
+                        child: Padding(
+                          padding: EdgeInsets.only(left: 5 * sss),
+                          child: Text(
+                            "Appearance",
+                            style: GoogleFonts.inter(
+                              color: Colors.white,
+                              fontSize: 14 * sss,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ),
+                      SizedBox(width: 10 * sss),
+                      Expanded(
+                        child: enter(
+                          child: Divider(
+                            thickness: 1.5 * sss,
+                            height: 0,
+                            color: const Color.fromARGB(75, 255, 255, 255),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  SizedBox(height: 13 * sss),
+                  enter(
+                    child: Padding(
+                      padding: EdgeInsets.only(left: 25 * sss),
+                      child: Text(
+                        'Overall Scale'.tr(),
+                        style: GoogleFonts.inter(
+                          color: const Color.fromARGB(175, 255, 255, 255),
+                          fontSize: 11 * sss,
+                          fontWeight: FontWeight.w500,
+                        ),
                       ),
                     ),
-                    child: Slider(
-                      label:
-                          "${ref.read(zoomScaleProvider).toStringAsFixed(2)}x",
-                      activeColor: getAccentColor(ref),
-                      divisions: 23,
-                      value: sss,
-                      onChangeEnd: (value) {
-                        SharedPrefUtils().setOverallScale(value);
-                      },
-                      onChanged: (value) {
-                        ref.read(zoomScaleProvider.notifier).state = value;
-                        appWindow.minSize = Size(
-                          ConstantVar.minWindowWidth *
-                              ref.read(zoomScaleProvider),
-                          ConstantVar.minWindowHeight *
-                              ref.read(zoomScaleProvider),
+                  ),
+                  SizedBox(height: 5 * sss),
+                  enter(
+                    child: SliderTheme(
+                      data: SliderTheme.of(context).copyWith(
+                        trackHeight: 2 * sss,
+                        thumbShape: RoundSliderThumbShape(
+                          enabledThumbRadius: 8 * sss,
+                        ),
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 10 * sss,
+                          vertical: 0 * sss,
+                        ),
+                      ),
+                      child: NavSlider(
+                        label:
+                            "${ref.read(zoomScaleProvider).toStringAsFixed(2)}x",
+                        activeColor: getAccentColor(ref),
+                        divisions: 23,
+                        value: sss,
+                        onChangeEnd: (value) {
+                          SharedPrefUtils().setOverallScale(value);
+                        },
+                        onChanged: (value) {
+                          ref.read(zoomScaleProvider.notifier).state = value;
+                          appWindow.minSize = Size(
+                            ConstantVar.minWindowWidth *
+                                ref.read(zoomScaleProvider),
+                            ConstantVar.minWindowHeight *
+                                ref.read(zoomScaleProvider),
+                          );
+                          appWindow.size = Size(
+                            ConstantVar.minWindowWidth *
+                                ref.read(zoomScaleProvider),
+                            ConstantVar.minWindowHeight *
+                                ref.read(zoomScaleProvider),
+                          );
+                        },
+                        min: 0.85,
+                        max: 2.0,
+                      ),
+                    ),
+                  ),
+                  enter(
+                    child: Row(
+                      children: [
+                        Padding(
+                          padding: EdgeInsets.only(left: 9 * sss),
+                          child: Text(
+                            "Ctrl+-",
+                            style: GoogleFonts.inter(
+                              color: const Color.fromARGB(175, 255, 255, 255),
+                              fontSize: 9 * sss,
+                              fontWeight: FontWeight.w400,
+                            ),
+                          ),
+                        ),
+                        Expanded(child: SizedBox()),
+                        Padding(
+                          padding: EdgeInsets.only(right: 9 * sss),
+                          child: Text(
+                            "Ctrl+=",
+                            style: GoogleFonts.inter(
+                              color: const Color.fromARGB(175, 255, 255, 255),
+                              fontSize: 9 * sss,
+                              fontWeight: FontWeight.w400,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  SizedBox(height: 8 * sss),
+                  enter(
+                    child: Padding(
+                      padding: EdgeInsets.only(left: 25),
+                      child: Text(
+                        'Background Transparency'.tr(),
+                        style: GoogleFonts.inter(
+                          color: const Color.fromARGB(175, 255, 255, 255),
+                          fontSize: 11 * sss,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                  ),
+                  SizedBox(height: 5 * sss),
+                  enter(
+                    child: SliderTheme(
+                      data: SliderTheme.of(context).copyWith(
+                        trackHeight: 2 * sss,
+                        thumbShape: RoundSliderThumbShape(
+                          enabledThumbRadius: 8 * sss,
+                        ),
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 10 * sss,
+                          vertical: 0 * sss,
+                        ),
+                      ),
+                      child: NavSlider(
+                        label: ref.read(bgTransparencyProvider).toString(),
+                        activeColor: getAccentColor(ref),
+                        value: ref.watch(bgTransparencyProvider).toDouble(),
+                        divisions: 256,
+                        onChangeEnd: (value) {
+                          SharedPrefUtils().setBgTransparency(value.round());
+                        },
+                        onChanged: (value) {
+                          ref.read(bgTransparencyProvider.notifier).state =
+                              value.round();
+                        },
+                        min: 0,
+                        max: 255,
+                      ),
+                    ),
+                  ),
+                  enter(
+                    child: Row(
+                      children: [
+                        Padding(
+                          padding: EdgeInsets.only(left: 9 * sss),
+                          child: Text(
+                            "Ctrl+,",
+                            style: GoogleFonts.inter(
+                              color: const Color.fromARGB(175, 255, 255, 255),
+                              fontSize: 9 * sss,
+                              fontWeight: FontWeight.w400,
+                            ),
+                          ),
+                        ),
+                        Expanded(child: SizedBox()),
+                        Padding(
+                          padding: EdgeInsets.only(right: 9 * sss),
+                          child: Text(
+                            "Ctrl+.",
+                            style: GoogleFonts.inter(
+                              color: const Color.fromARGB(175, 255, 255, 255),
+                              fontSize: 9 * sss,
+                              fontWeight: FontWeight.w400,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  SizedBox(height: 8 * sss),
+                  enter(
+                    child: Padding(
+                      padding: EdgeInsets.only(left: 25),
+                      child: Text(
+                        'Window Border Opacity'.tr(),
+                        style: GoogleFonts.inter(
+                          color: const Color.fromARGB(175, 255, 255, 255),
+                          fontSize: 11 * sss,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                  ),
+                  enter(
+                    child: SliderTheme(
+                      data: SliderTheme.of(context).copyWith(
+                        trackHeight: 2 * sss,
+                        thumbShape: RoundSliderThumbShape(
+                          enabledThumbRadius: 8 * sss,
+                        ),
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 10 * sss,
+                          vertical: 5 * sss,
+                        ),
+                      ),
+                      child: NavSlider(
+                        activeColor: getAccentColor(ref),
+                        label: ref.read(borderOpacityProvider).toString(),
+                        value: ref.watch(borderOpacityProvider).toDouble(),
+                        divisions: 256,
+                        onChangeEnd: (value) {
+                          SharedPrefUtils().setBorderOpacity(value.round());
+                        },
+                        onChanged: (value) {
+                          ref.read(borderOpacityProvider.notifier).state =
+                              value.round();
+                        },
+                        min: 0,
+                        max: 255,
+                      ),
+                    ),
+                  ),
+                  SizedBox(height: 8 * sss),
+                  enter(
+                    child: Padding(
+                      padding: EdgeInsets.only(left: 25),
+                      child: Text(
+                        'Window Corner Radius'.tr(),
+                        style: GoogleFonts.inter(
+                          color: const Color.fromARGB(175, 255, 255, 255),
+                          fontSize: 11 * sss,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                  ),
+                  enter(
+                    child: SliderTheme(
+                      data: SliderTheme.of(context).copyWith(
+                        trackHeight: 2 * sss,
+                        thumbShape: RoundSliderThumbShape(
+                          enabledThumbRadius: 8 * sss,
+                        ),
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 10 * sss,
+                          vertical: 5 * sss,
+                        ),
+                      ),
+                      child: NavSlider(
+                        activeColor: getAccentColor(ref),
+                        label: ref
+                            .read(windowCornerRadiusProvider)
+                            .toStringAsFixed(0),
+                        value: ref.watch(windowCornerRadiusProvider),
+                        divisions: 256,
+                        onChangeEnd: (value) {
+                          SharedPrefUtils().setWindowCornerRadius(value);
+                        },
+                        onChanged: (value) {
+                          ref.read(windowCornerRadiusProvider.notifier).state =
+                              value;
+                        },
+                        min: 0,
+                        max: 50,
+                      ),
+                    ),
+                  ),
+                  SizedBox(height: 13 * sss),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: enter(
+                          child: StylizedTextField(
+                            ref: ref,
+                            sss: sss,
+                            controller: _accentColorTextController,
+                            labelText: "Accent Color".tr(),
+                            onChanged: (String text) {
+                              onAccentColorTextChanged(ref, text);
+                            },
+                            inputFormatters: [
+                              // Only allow "#", 0-9, a-f, A-F
+                              FilteringTextInputFormatter.allow(
+                                RegExp(r'[#0-9a-fA-F]'),
+                              ),
+                              // Max length: "#" + 6 digits
+                              LengthLimitingTextInputFormatter(7),
+                            ],
+                          ),
+                        ),
+                      ),
+                      SizedBox(width: 13 * sss),
+                      Expanded(
+                        child: enter(
+                          child: StylizedTextField(
+                            ref: ref,
+                            sss: sss,
+                            controller: _bgColorTextController,
+                            labelText: "Background Color".tr(),
+                            onChanged: (String text) {
+                              onBackgroundColorTextChanged(ref, text);
+                            },
+                            inputFormatters: [
+                              // Only allow "#", 0-9, a-f, A-F
+                              FilteringTextInputFormatter.allow(
+                                RegExp(r'[#0-9a-fA-F]'),
+                              ),
+                              // Max length: "#" + 6 digits
+                              LengthLimitingTextInputFormatter(7),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  SizedBox(height: 17 * sss),
+
+                  /// GENERAL/OTHER ///
+                  Row(
+                    children: [
+                      enter(
+                        child: Padding(
+                          padding: EdgeInsets.only(left: 5 * sss),
+                          child: Text(
+                            "General",
+                            style: GoogleFonts.inter(
+                              color: Colors.white,
+                              fontSize: 14 * sss,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ),
+                      SizedBox(width: 10 * sss),
+                      Expanded(
+                        child: enter(
+                          child: Divider(
+                            thickness: 1.5 * sss,
+                            height: 0,
+                            color: const Color.fromARGB(75, 255, 255, 255),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  SizedBox(height: 13 * sss),
+                  enter(
+                    child: StylizedDropdown(
+                      ref: ref,
+                      sss: sss,
+                      labelText: 'Language'.tr(),
+                      items:
+                          context.supportedLocales
+                              .map((locale) => locale.toLanguageName())
+                              .toList(),
+                      selectedItem: context.locale.toLanguageName(),
+                      onChanged: (languageName) {
+                        if (languageName == null) return;
+
+                        final locale = context.supportedLocales.firstWhere(
+                          (locale) => locale.toLanguageName() == languageName,
                         );
-                        appWindow.size = Size(
-                          ConstantVar.minWindowWidth *
-                              ref.read(zoomScaleProvider),
-                          ConstantVar.minWindowHeight *
-                              ref.read(zoomScaleProvider),
+
+                        context.setLocale(locale);
+                        ref.read(alertDialogShownProvider.notifier).state =
+                            true;
+
+                        showDialog(
+                          context: context,
+                          barrierDismissible: false,
+                          builder:
+                              (dialogContext) =>
+                                  ChangeLanguageDialog(locale: locale),
                         );
                       },
-                      min: 0.85,
-                      max: 2.0,
                     ),
                   ),
-                ),
-                Padding(
-                  padding: EdgeInsets.only(right: 9 * sss),
-                  child: Text(
-                    "Ctrl+=",
-                    style: GoogleFonts.inter(
-                      color: const Color.fromARGB(175, 255, 255, 255),
-                      fontSize: 10 * sss,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            SizedBox(height: 8 * sss),
-            Padding(
-              padding: EdgeInsets.only(left: 25),
-              child: Text(
-                'Background Transparency'.tr(),
-                style: GoogleFonts.inter(
-                  color: const Color.fromARGB(175, 255, 255, 255),
-                  fontSize: 11 * sss,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-            ),
-            Row(
-              children: [
-                Padding(
-                  padding: EdgeInsets.only(left: 9 * sss),
-                  child: Text(
-                    "Ctrl+[",
-                    style: GoogleFonts.inter(
-                      color: const Color.fromARGB(175, 255, 255, 255),
-                      fontSize: 10 * sss,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ),
-                Expanded(
-                  child: SliderTheme(
-                    data: SliderTheme.of(context).copyWith(
-                      trackHeight: 1.5 * sss,
-                      thumbShape: RoundSliderThumbShape(
-                        enabledThumbRadius: 7 * sss,
-                      ),
-                      padding: EdgeInsets.symmetric(
-                        horizontal: 10 * sss,
-                        vertical: 5 * sss,
+                  SizedBox(height: 15 * sss),
+                  enter(
+                    child: Center(
+                      child: Text(
+                        "Alt+T",
+                        style: GoogleFonts.inter(
+                          color: const Color.fromARGB(175, 255, 255, 255),
+                          fontSize: 9 * sss,
+                          fontWeight: FontWeight.w400,
+                        ),
                       ),
                     ),
-                    child: Slider(
-                      activeColor: getAccentColor(ref),
-                      value: ref.watch(bgTransparencyProvider).toDouble(),
-                      onChangeEnd: (value) {
-                        SharedPrefUtils().setBgTransparency(value.round());
+                  ),
+                  enter(
+                    child: StylizedElevatedButton(
+                      title: "Reset Window Position".tr(),
+                      onPressed: () async {
+                        await windowManager.center();
                       },
-                      onChanged: (value) {
-                        ref.read(bgTransparencyProvider.notifier).state =
-                            value.round();
+                      sss: sss,
+                      ref: ref,
+                    ),
+                  ),
+                  SizedBox(height: 15 * sss),
+                  enter(
+                    child: StylizedElevatedButton(
+                      title: "Check for Update".tr(),
+                      onPressed: () async {
+                        if (Platform.isWindows) {
+                          await autoUpdater.checkForUpdates();
+                        } else if (Platform.isLinux) {
+                          try {
+                            if (!await launchUrl(
+                              Uri.parse(ConstantVar.urlNrmmReleases),
+                            )) {}
+                          } catch (_) {}
+                        }
                       },
-                      min: 0,
-                      max: 255,
+                      sss: sss,
+                      ref: ref,
                     ),
                   ),
-                ),
-                Padding(
-                  padding: EdgeInsets.only(right: 9 * sss),
-                  child: Text(
-                    "Ctrl+]",
-                    style: GoogleFonts.inter(
-                      color: const Color.fromARGB(175, 255, 255, 255),
-                      fontSize: 10 * sss,
-                      fontWeight: FontWeight.w500,
+                  SizedBox(height: 15 * sss),
+                  enter(
+                    child: StylizedElevatedButton(
+                      title: "Exit".tr(),
+                      onPressed: () {
+                        exit(0);
+                      },
+                      sss: sss,
+                      ref: ref,
                     ),
                   ),
-                ),
-              ],
-            ),
-            SizedBox(height: 8 * sss),
-            Padding(
-              padding: EdgeInsets.only(left: 25),
-              child: Text(
-                'Window Border Opacity'.tr(),
-                style: GoogleFonts.inter(
-                  color: const Color.fromARGB(175, 255, 255, 255),
-                  fontSize: 11 * sss,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-            ),
-            SliderTheme(
-              data: SliderTheme.of(context).copyWith(
-                trackHeight: 1.5 * sss,
-                thumbShape: RoundSliderThumbShape(enabledThumbRadius: 7 * sss),
-                padding: EdgeInsets.symmetric(
-                  horizontal: 10 * sss,
-                  vertical: 5 * sss,
-                ),
-              ),
-              child: Slider(
-                activeColor: getAccentColor(ref),
-                value: ref.watch(borderOpacityProvider).toDouble(),
-                onChangeEnd: (value) {
-                  SharedPrefUtils().setBorderOpacity(value.round());
-                },
-                onChanged: (value) {
-                  ref.read(borderOpacityProvider.notifier).state =
-                      value.round();
-                },
-                min: 0,
-                max: 255,
-              ),
-            ),
-            SizedBox(height: 8 * sss),
-            Padding(
-              padding: EdgeInsets.only(left: 25),
-              child: Text(
-                'Window Corner Radius'.tr(),
-                style: GoogleFonts.inter(
-                  color: const Color.fromARGB(175, 255, 255, 255),
-                  fontSize: 11 * sss,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-            ),
-            SliderTheme(
-              data: SliderTheme.of(context).copyWith(
-                trackHeight: 1.5 * sss,
-                thumbShape: RoundSliderThumbShape(enabledThumbRadius: 7 * sss),
-                padding: EdgeInsets.symmetric(
-                  horizontal: 10 * sss,
-                  vertical: 5 * sss,
-                ),
-              ),
-              child: Slider(
-                activeColor: getAccentColor(ref),
-                value: ref.watch(windowCornerRadiusProvider),
-                onChangeEnd: (value) {
-                  SharedPrefUtils().setWindowCornerRadius(value);
-                },
-                onChanged: (value) {
-                  ref.read(windowCornerRadiusProvider.notifier).state = value;
-                },
-                min: 0,
-                max: 50,
-              ),
-            ),
-            SizedBox(height: 13 * sss),
-            Row(
-              children: [
-                Expanded(
-                  child: StylizedTextField(
-                    ref: ref,
-                    sss: sss,
-                    controller: _accentColorTextController,
-                    labelText: "Accent Color".tr(),
-                    onChanged: (String text) {
-                      onAccentColorTextChanged(ref, text);
-                    },
-                    inputFormatters: [
-                      // Only allow "#", 0-9, a-f, A-F
-                      FilteringTextInputFormatter.allow(
-                        RegExp(r'[#0-9a-fA-F]'),
-                      ),
-                      // Max length: "#" + 6 digits
-                      LengthLimitingTextInputFormatter(7),
-                    ],
-                  ),
-                ),
-                SizedBox(width: 13 * sss),
-                Expanded(
-                  child: StylizedTextField(
-                    ref: ref,
-                    sss: sss,
-                    controller: _bgColorTextController,
-                    labelText: "Background Color".tr(),
-                    onChanged: (String text) {
-                      onBackgroundColorTextChanged(ref, text);
-                    },
-                    inputFormatters: [
-                      // Only allow "#", 0-9, a-f, A-F
-                      FilteringTextInputFormatter.allow(
-                        RegExp(r'[#0-9a-fA-F]'),
-                      ),
-                      // Max length: "#" + 6 digits
-                      LengthLimitingTextInputFormatter(7),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            SizedBox(height: 17 * sss),
-
-            /// GENERAL/OTHER ///
-            Row(
-              children: [
-                Padding(
-                  padding: EdgeInsets.only(left: 5 * sss),
-                  child: Text(
-                    "General",
-                    style: GoogleFonts.inter(
-                      color: Colors.white,
-                      fontSize: 14 * sss,
-                      fontWeight: FontWeight.w600,
+                  SizedBox(height: 15 * sss),
+                  enter(
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        StylizedNetworkImageButtonLaunchUrl(
+                          linkToBeLaunched: ref.watch(supportLinkProvider),
+                          linkImage: ConstantVar.urlSupportIcon,
+                          linkImageFocused: ConstantVar.urlSupportIconOnHover,
+                          tooltipMessage: "Support the development",
+                          sss: sss,
+                        ),
+                        SizedBox(width: 30 * sss),
+                        StylizedNetworkImageButtonLaunchUrl(
+                          linkToBeLaunched: ref.watch(contactLinkProvider),
+                          linkImage: ConstantVar.urlContactIcon,
+                          linkImageFocused: ConstantVar.urlContactIconOnHover,
+                          tooltipMessage: "Report a problem",
+                          sss: sss,
+                        ),
+                      ],
                     ),
                   ),
-                ),
-                SizedBox(width: 10 * sss),
-                Expanded(
-                  child: Divider(
-                    thickness: 1.5 * sss,
-                    height: 0,
-                    color: const Color.fromARGB(75, 255, 255, 255),
+                  SizedBox(height: 15 * sss),
+
+                  /// EMPTY NAV ITEM ///
+                  NavItem(
+                    onConfirm: () {},
+                    builder: (ctx, isSelected) => SizedBox(),
                   ),
-                ),
-              ],
-            ),
-            SizedBox(height: 13 * sss),
-            StylizedDropdown(
-              ref: ref,
-              sss: sss,
-              labelText: 'Language'.tr(),
-              items:
-                  context.supportedLocales
-                      .map((locale) => locale.toLanguageName())
-                      .toList(),
-              selectedItem: context.locale.toLanguageName(),
-              onChanged: (languageName) {
-                if (languageName == null) return;
-
-                final locale = context.supportedLocales.firstWhere(
-                  (locale) => locale.toLanguageName() == languageName,
-                );
-
-                context.setLocale(locale);
-                ref.read(alertDialogShownProvider.notifier).state = true;
-
-                showDialog(
-                  context: context,
-                  barrierDismissible: false,
-                  builder:
-                      (dialogContext) => ChangeLanguageDialog(locale: locale),
-                );
-              },
-            ),
-            SizedBox(height: 8 * sss),
-            Padding(
-              padding: EdgeInsets.only(left: 25 * sss),
-              child: Text(
-                "Alt+T",
-                style: GoogleFonts.inter(
-                  color: const Color.fromARGB(175, 255, 255, 255),
-                  fontSize: 10 * sss,
-                  fontWeight: FontWeight.w500,
-                ),
+                ],
               ),
             ),
-            StylizedElevatedButton(
-              title: "Reset Window Position".tr(),
-              onPressed: () async {
-                await windowManager.center();
-              },
-              sss: sss,
-              ref: ref,
-            ),
-            SizedBox(height: 15 * sss),
-            StylizedElevatedButton(
-              title: "Check for Update".tr(),
-              onPressed: () async {
-                if (Platform.isWindows) {
-                  await autoUpdater.checkForUpdates();
-                } else if (Platform.isLinux) {
-                  try {
-                    if (!await launchUrl(
-                      Uri.parse(ConstantVar.urlNrmmReleases),
-                    )) {}
-                  } catch (_) {}
-                }
-              },
-              sss: sss,
-              ref: ref,
-            ),
-            SizedBox(height: 15 * sss),
-            StylizedElevatedButton(
-              title: "Exit".tr(),
-              onPressed: () {
-                exit(0);
-              },
-              sss: sss,
-              ref: ref,
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
 
+  late final AnimationController _animController = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1000),
+  );
+
+  String appVersion = "";
   late TextEditingController _modsFolderFieldController;
   late TextEditingController _targetProcessFieldController;
   late TextEditingController _accentColorTextController;
   late TextEditingController _bgColorTextController;
   bool _isPickingModsFolder = false;
   String? _modsFolderFieldErrorText;
+
+  Future<void> _getAppVersion() async {
+    final info = await PackageInfo.fromPlatform();
+    setState(() {
+      appVersion = "v${info.version}+${info.buildNumber}";
+    });
+  }
 
   void _saveModsFolderPath(String value) {
     final sanitizedPath = ModsPathValidator.sanitizePath(value);

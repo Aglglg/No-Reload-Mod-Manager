@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
@@ -6,6 +7,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:no_reload_mod_manager/main.dart';
 import 'package:no_reload_mod_manager/navigation/nav_item.dart';
+import 'package:no_reload_mod_manager/navigation/nav_text_field.dart';
+import 'package:no_reload_mod_manager/navigation/nav_tooltip.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class StylizedTextField extends StatelessWidget {
   const StylizedTextField({
@@ -20,7 +24,9 @@ class StylizedTextField extends StatelessWidget {
     this.onSuffixIconClick,
     this.onChanged,
     this.inputFormatters,
+    this.tooltipMessage,
   });
+
   final WidgetRef ref;
   final double sss;
   final TextEditingController? controller;
@@ -31,82 +37,86 @@ class StylizedTextField extends StatelessWidget {
   final Function()? onSuffixIconClick;
   final Function(String)? onChanged;
   final List<TextInputFormatter>? inputFormatters;
+  final String? tooltipMessage;
+  static const _white = Color.fromARGB(255, 255, 255, 255);
+  static const _fadedWhite = Color.fromARGB(75, 255, 255, 255);
 
   @override
   Widget build(BuildContext context) {
-    return TextField(
+    return tooltipMessage == null
+        ? _widget()
+        : NavTooltip(message: tooltipMessage!, sss: sss, child: _widget());
+  }
+
+  Widget _widget() {
+    return NavTextField(
       controller: controller,
       onChanged: onChanged,
       inputFormatters: inputFormatters,
-      maxLines: 1,
-      decoration: InputDecoration(
-        isDense: true,
-        suffixIcon:
-            suffixIcon != null
-                ? NavItem(
-                  onConfirm: () async {
-                    if (onSuffixIconClick != null) {
-                      onSuffixIconClick!();
-                    }
-                  },
-                  builder:
-                      (ctx, isSelected) => Container(
-                        width: 50 * sss,
-                        color: Colors.transparent,
-                        child: Icon(
-                          suffixIcon,
-                          size: 20 * sss,
-                          color:
-                              isSelected
-                                  ? getAccentColor(ref)
-                                  : Color.fromARGB(75, 255, 255, 255),
-                        ),
-                      ),
-                )
-                : null,
-        labelText: labelText,
-        floatingLabelBehavior: FloatingLabelBehavior.always,
-        labelStyle: GoogleFonts.inter(
-          color: const Color.fromARGB(175, 255, 255, 255),
-          fontSize: 14 * sss,
-          fontWeight: FontWeight.w500,
-        ),
-        hintText: hintText,
-        hintStyle: GoogleFonts.inter(
-          color: const Color.fromARGB(90, 255, 255, 255),
-          fontSize: 13 * sss,
-          fontWeight: FontWeight.w400,
-        ),
-        errorText: errorText,
-        errorStyle: GoogleFonts.inter(
-          color: Colors.red,
-          fontSize: 11 * sss,
-          fontWeight: FontWeight.w500,
-        ),
+      style: GoogleFonts.inter(color: _white, fontSize: 13 * sss),
+      decorationBuilder: buildDecoration,
+    );
+  }
 
-        border: WidgetStateInputBorder.resolveWith((state) {
-          return OutlineInputBorder(
-            borderSide: BorderSide(
-              color:
-                  state.contains(WidgetState.hovered) ||
-                          state.contains(WidgetState.focused)
-                      ? getAccentColor(ref)
-                      : const Color.fromARGB(75, 255, 255, 255),
-              width: 1.5 * sss,
-            ),
-            borderRadius: BorderRadius.circular(25 * sss),
-          );
-        }),
-        contentPadding: EdgeInsets.symmetric(
-          horizontal: 25 * sss,
-          vertical: 18 * sss,
-        ),
+  InputDecoration buildDecoration(bool isSelected) {
+    return InputDecoration(
+      isDense: true,
+      suffixIcon: suffixIcon == null ? null : buildSuffixIcon(),
+      labelText: labelText,
+      floatingLabelBehavior: FloatingLabelBehavior.always,
+      labelStyle: GoogleFonts.inter(
+        color: const Color.fromARGB(175, 255, 255, 255),
+        fontSize: 14 * sss,
+        fontWeight: FontWeight.w500,
       ),
-      style: GoogleFonts.inter(
-        color: const Color.fromARGB(255, 255, 255, 255),
+      hintText: hintText,
+      hintStyle: GoogleFonts.inter(
+        color: const Color.fromARGB(90, 255, 255, 255),
         fontSize: 13 * sss,
-        fontWeight: FontWeight.normal,
+        fontWeight: FontWeight.w400,
       ),
+      errorText: errorText,
+      errorStyle: GoogleFonts.inter(
+        color: Colors.red,
+        fontSize: 11 * sss,
+        fontWeight: FontWeight.w500,
+      ),
+      // Plain borders, so Flutter can see when the color changes.
+      border: buildBorder(isSelected),
+      enabledBorder: buildBorder(isSelected),
+      errorBorder: buildBorder(isSelected),
+      focusedBorder: buildBorder(true),
+      focusedErrorBorder: buildBorder(true),
+      contentPadding: EdgeInsets.symmetric(
+        horizontal: 25 * sss,
+        vertical: 18 * sss,
+      ),
+    );
+  }
+
+  OutlineInputBorder buildBorder(bool isBlue) {
+    return OutlineInputBorder(
+      borderSide: BorderSide(
+        color: isBlue ? getAccentColor(ref) : _fadedWhite,
+        width: 1.5 * sss,
+      ),
+      borderRadius: BorderRadius.circular(25 * sss),
+    );
+  }
+
+  Widget buildSuffixIcon() {
+    return NavItem(
+      onConfirm: () => onSuffixIconClick?.call(),
+      builder:
+          (context, isSelected) => Container(
+            width: 50 * sss,
+            color: Colors.transparent, // makes the whole area clickable
+            child: Icon(
+              suffixIcon,
+              size: 20 * sss,
+              color: isSelected ? getAccentColor(ref) : _fadedWhite,
+            ),
+          ),
     );
   }
 }
@@ -118,14 +128,15 @@ class StylizedElevatedButton extends StatelessWidget {
     this.onPressed,
     required this.sss,
     required this.ref,
+    this.tooltipMessage,
   });
   final String title;
   final double sss;
   final WidgetRef ref;
   final VoidCallback? onPressed;
+  final String? tooltipMessage;
 
-  @override
-  Widget build(BuildContext context) {
+  Widget _widget() {
     return ElevatedButton(
       onPressed: onPressed,
       style: ElevatedButton.styleFrom(
@@ -157,6 +168,13 @@ class StylizedElevatedButton extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return tooltipMessage == null
+        ? _widget()
+        : NavTooltip(message: tooltipMessage!, sss: sss, child: _widget());
   }
 }
 
@@ -446,6 +464,95 @@ class _StylizedDropdownState extends State<StylizedDropdown> {
       contentPadding: EdgeInsets.symmetric(
         horizontal: 25 * scale,
         vertical: 16 * scale,
+      ),
+    );
+  }
+}
+
+class StylizedNetworkImageButtonLaunchUrl extends StatelessWidget {
+  const StylizedNetworkImageButtonLaunchUrl({
+    super.key,
+    required this.linkToBeLaunched,
+    required this.linkImage,
+    required this.linkImageFocused,
+    required this.sss,
+    this.tooltipMessage,
+  });
+  final String linkToBeLaunched;
+  final String linkImage;
+  final String linkImageFocused;
+  final double sss;
+  final String? tooltipMessage;
+
+  Future<void> _launchUrl() async {
+    try {
+      if (!await launchUrl(Uri.parse(linkToBeLaunched))) {}
+    } catch (_) {}
+  }
+
+  Widget _widget() {
+    return NavItem(
+      onConfirm: _launchUrl,
+      builder: (ctx, isSelected) {
+        return Image.network(
+          isSelected ? linkImageFocused : linkImage,
+          height: 25 * sss,
+          errorBuilder: (context, error, stackTrace) {
+            return const Icon(Icons.error);
+          },
+        );
+      },
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return tooltipMessage == null
+        ? _widget()
+        : NavTooltip(message: tooltipMessage!, sss: sss, child: _widget());
+  }
+}
+
+/// Fades in and rises into place, a little later than the item before it.
+class EntranceItem extends StatelessWidget {
+  const EntranceItem({
+    super.key,
+    required this.index,
+    required this.controller,
+    required this.child,
+  });
+
+  final int index;
+  final AnimationController controller;
+  final Widget child;
+
+  // These are parts of the whole clock: 0.0 is the start, 1.0 is the end.
+  static const _delayPerItem = 0.02;
+  static const _itemLength = 0.3;
+  static const _startOffset = 25.0; // pixels below its real place
+
+  @override
+  Widget build(BuildContext context) {
+    // Later items share the last slot, so none starts too late.
+    final start = math.min(index * _delayPerItem, 1 - _itemLength);
+
+    // Goes from 0 to 1 during this item's own slice of time.
+    final progress = controller.drive(
+      CurveTween(
+        curve: Interval(start, start + _itemLength, curve: Curves.easeOutQuart),
+      ),
+    );
+
+    return FadeTransition(
+      opacity: progress,
+      child: AnimatedBuilder(
+        animation: progress,
+        child: child, // built once, then only moved
+        builder:
+            (context, child) => Transform.translate(
+              offset: Offset(0, _startOffset * (1 - progress.value)),
+              child: child,
+            ),
       ),
     );
   }

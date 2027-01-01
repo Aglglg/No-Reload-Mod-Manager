@@ -21,7 +21,6 @@ import 'package:no_reload_mod_manager/utils/hotkey_handler.dart';
 import 'package:no_reload_mod_manager/utils/ini_handler_bridge.dart';
 import 'package:no_reload_mod_manager/utils/managedfolder_watcher.dart';
 import 'package:no_reload_mod_manager/utils/mod_manager.dart';
-import 'package:no_reload_mod_manager/utils/mods_dropzone.dart';
 import 'package:no_reload_mod_manager/utils/mods_path_validator.dart';
 import 'package:no_reload_mod_manager/utils/rightclick_menu.dart';
 import 'package:no_reload_mod_manager/utils/state_providers.dart';
@@ -42,7 +41,6 @@ import 'package:tray_manager/tray_manager.dart' as tray;
 import 'package:unix_single_instance/unix_single_instance.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:window_manager/window_manager.dart';
-import 'package:animated_segmented_tab_control/animated_segmented_tab_control.dart';
 import 'package:hotkey_manager/hotkey_manager.dart';
 
 import 'package:flutter/material.dart';
@@ -325,6 +323,8 @@ class _MyAppState extends ConsumerState<MyApp> with WindowListener {
                     // final page = ref.read(pageIndexProvider.notifier);
                     // if (page.state > 0) page.state--;
                     print("ON BACK");
+                    ref.read(boolProvider.notifier).state =
+                        !ref.read(boolProvider);
                   },
                   child: UnselectOnEmptyHover(child: child!),
                 ),
@@ -871,6 +871,8 @@ class _MainViewState extends ConsumerState<MainView>
     );
     hotkeyKeyboardChanged(null, ref.read(hotkeyKeyboardProvider), toggleWindow);
     registerHotkeyResetWindowPos();
+    registerHotkeyScale(ref);
+    registerHotkeyOpacity(ref);
 
     windowManager.addListener(this);
 
@@ -1596,7 +1598,7 @@ class _MainViewState extends ConsumerState<MainView>
                 ),
 
                 //SETTINGS PAGE
-                SettingsPage(),
+                if (ref.watch(boolProvider)) SettingsPage(),
               ],
             ),
 

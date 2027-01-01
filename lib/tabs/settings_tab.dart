@@ -17,6 +17,7 @@ import 'package:no_reload_mod_manager/utils/mods_path_validator.dart';
 import 'package:no_reload_mod_manager/utils/rightclick_menu.dart';
 import 'package:no_reload_mod_manager/utils/state_providers.dart';
 import 'package:no_reload_mod_manager/utils/ui_dialogues.dart';
+import 'package:no_reload_mod_manager/widget_prefab/widget_prefab.dart';
 import 'package:path/path.dart' as p;
 
 import 'package:file_picker/file_picker.dart';
@@ -1302,23 +1303,23 @@ class _TabSettingsState extends ConsumerState<TabSettings> {
                                   ),
                                 ),
                                 Container(height: 8 * sss),
-                                CustomImageButtonLink(
-                                  link: ref.watch(supportLinkProvider),
-                                  imageNormal: Image.network(
-                                    ConstantVar.urlSupportIcon,
-                                    height: 25 * sss,
-                                    errorBuilder: (context, error, stackTrace) {
-                                      return const Icon(Icons.error);
-                                    },
-                                  ),
-                                  imageOnHover: Image.network(
-                                    ConstantVar.urlSupportIconOnHover,
-                                    height: 25 * sss,
-                                    errorBuilder: (context, error, stackTrace) {
-                                      return const Icon(Icons.error);
-                                    },
-                                  ),
-                                ),
+                                // CustomImageButtonLink(
+                                //   link: ref.watch(supportLinkProvider),
+                                //   imageNormal: Image.network(
+                                //     ConstantVar.urlSupportIcon,
+                                //     height: 25 * sss,
+                                //     errorBuilder: (context, error, stackTrace) {
+                                //       return const Icon(Icons.error);
+                                //     },
+                                //   ),
+                                //   imageOnHover: Image.network(
+                                //     ConstantVar.urlSupportIconOnHover,
+                                //     height: 25 * sss,
+                                //     errorBuilder: (context, error, stackTrace) {
+                                //       return const Icon(Icons.error);
+                                //     },
+                                //   ),
+                                // ),
                                 Container(height: 15 * sss),
                               ],
                             ),
@@ -1336,23 +1337,23 @@ class _TabSettingsState extends ConsumerState<TabSettings> {
                                   ),
                                 ),
                                 Container(height: 8 * sss),
-                                CustomImageButtonLink(
-                                  link: ref.watch(contactLinkProvider),
-                                  imageNormal: Image.network(
-                                    ConstantVar.urlContactIcon,
-                                    height: 25 * sss,
-                                    errorBuilder: (context, error, stackTrace) {
-                                      return const Icon(Icons.error);
-                                    },
-                                  ),
-                                  imageOnHover: Image.network(
-                                    ConstantVar.urlContactIconOnHover,
-                                    height: 25 * sss,
-                                    errorBuilder: (context, error, stackTrace) {
-                                      return const Icon(Icons.error);
-                                    },
-                                  ),
-                                ),
+                                // CustomImageButtonLink(
+                                //   link: ref.watch(contactLinkProvider),
+                                //   imageNormal: Image.network(
+                                //     ConstantVar.urlContactIcon,
+                                //     height: 25 * sss,
+                                //     errorBuilder: (context, error, stackTrace) {
+                                //       return const Icon(Icons.error);
+                                //     },
+                                //   ),
+                                //   imageOnHover: Image.network(
+                                //     ConstantVar.urlContactIconOnHover,
+                                //     height: 25 * sss,
+                                //     errorBuilder: (context, error, stackTrace) {
+                                //       return const Icon(Icons.error);
+                                //     },
+                                //   ),
+                                // ),
                                 Container(height: 15 * sss),
                               ],
                             ),
@@ -1370,23 +1371,23 @@ class _TabSettingsState extends ConsumerState<TabSettings> {
                                   ),
                                 ),
                                 Container(height: 8 * sss),
-                                CustomImageButtonLink(
-                                  link: ref.watch(tutorialLinkProvider),
-                                  imageNormal: Image.network(
-                                    ConstantVar.urlTutorialIcon,
-                                    height: 25 * sss,
-                                    errorBuilder: (context, error, stackTrace) {
-                                      return const Icon(Icons.error);
-                                    },
-                                  ),
-                                  imageOnHover: Image.network(
-                                    ConstantVar.urlTutorialIconOnHover,
-                                    height: 25 * sss,
-                                    errorBuilder: (context, error, stackTrace) {
-                                      return const Icon(Icons.error);
-                                    },
-                                  ),
-                                ),
+                                // CustomImageButtonLink(
+                                //   link: ref.watch(tutorialLinkProvider),
+                                //   imageNormal: Image.network(
+                                //     ConstantVar.urlTutorialIcon,
+                                //     height: 25 * sss,
+                                //     errorBuilder: (context, error, stackTrace) {
+                                //       return const Icon(Icons.error);
+                                //     },
+                                //   ),
+                                //   imageOnHover: Image.network(
+                                //     ConstantVar.urlTutorialIconOnHover,
+                                //     height: 25 * sss,
+                                //     errorBuilder: (context, error, stackTrace) {
+                                //       return const Icon(Icons.error);
+                                //     },
+                                //   ),
+                                // ),
                                 Container(height: 15 * sss),
                               ],
                             ),
@@ -1458,51 +1459,6 @@ class _StatsIconButtonState extends ConsumerState<StatsIconButton> {
                 hover ? Colors.white : const Color.fromARGB(127, 255, 255, 255),
           ),
         ),
-      ),
-    );
-  }
-}
-
-class CustomImageButtonLink extends StatefulWidget {
-  final Image imageNormal;
-  final Image imageOnHover;
-  final String link;
-
-  const CustomImageButtonLink({
-    super.key,
-    required this.imageNormal,
-    required this.imageOnHover,
-    required this.link,
-  });
-
-  @override
-  State<CustomImageButtonLink> createState() => _CustomImageButtonLinkState();
-}
-
-class _CustomImageButtonLinkState extends State<CustomImageButtonLink> {
-  bool _isHovering = false;
-
-  Future<void> _launchUrl() async {
-    try {
-      if (!await launchUrl(Uri.parse(widget.link))) {}
-    } catch (_) {}
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return MouseRegion(
-      cursor: SystemMouseCursors.click,
-      onEnter: (_) {
-        setState(() => _isHovering = true);
-      },
-      onExit: (_) {
-        setState(() => _isHovering = false);
-      },
-      child: GestureDetector(
-        onTap: () {
-          _launchUrl();
-        },
-        child: _isHovering ? widget.imageOnHover : widget.imageNormal,
       ),
     );
   }

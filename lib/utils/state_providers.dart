@@ -91,6 +91,7 @@ final modKeybindProvider = StateProvider<
   )?
 >((ref) => null);
 
+final boolProvider = StateProvider<bool>((ref) => false);
 final zoomScaleProvider = StateProvider<double>((ref) {
   SharedPrefUtils().tryInit();
   return SharedPrefUtils().getOverallScale();

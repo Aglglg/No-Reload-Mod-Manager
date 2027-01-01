@@ -34,25 +34,12 @@ class _NavItemState extends State<NavItem> {
     super.dispose();
   }
 
-  void selectByMouse() {
-    if (focusNode.hasFocus) return;
-
-    // Do not pull focus away from someone who is typing.
-    final focused = FocusManager.instance.primaryFocus?.context;
-    if (focused?.findAncestorWidgetOfExactType<EditableText>() != null) return;
-
-    focusNode.requestFocus();
-  }
-
   @override
   Widget build(BuildContext context) {
     // onHover runs only when the mouse truly moves, so a list scrolling
     // under a resting cursor will not steal the selection.
     return MouseRegion(
-      onHover: (_) {
-        _mouseIsOnItem = true;
-        selectByMouse();
-      },
+      onHover: (_) => selectOnHover(focusNode),
       child: FocusableActionDetector(
         focusNode: focusNode,
         autofocus: widget.autofocus,
@@ -77,6 +64,20 @@ class _NavItemState extends State<NavItem> {
 // An item sets this first, then UnselectOnEmptyHover reads it.
 // (Flutter tells the inner widget about a mouse move before the outer one.)
 bool _mouseIsOnItem = false;
+
+/// Call this from onHover of anything the mouse should select.
+void selectOnHover(FocusNode focusNode) {
+  // The innermost item hears the mouse first, and it wins.
+  final isInnermost = !_mouseIsOnItem;
+  _mouseIsOnItem = true;
+  if (!isInnermost || focusNode.hasFocus) return;
+
+  // Do not pull focus away from someone who is typing.
+  final focused = FocusManager.instance.primaryFocus?.context;
+  if (focused?.findAncestorWidgetOfExactType<EditableText>() != null) return;
+
+  focusNode.requestFocus();
+}
 
 /// Wrap the app with this once. Moving over empty space selects nothing.
 class UnselectOnEmptyHover extends StatelessWidget {

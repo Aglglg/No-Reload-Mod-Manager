@@ -1,6 +1,10 @@
+import 'package:bitsdojo_window/bitsdojo_window.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hotkey_manager/hotkey_manager.dart';
 import 'package:no_reload_mod_manager/utils/constant_var.dart';
+import 'package:no_reload_mod_manager/utils/shared_pref.dart';
+import 'package:no_reload_mod_manager/utils/state_providers.dart';
 import 'package:window_manager/window_manager.dart';
 
 Future<void> registerHotkeyResetWindowPos() async {
@@ -8,6 +12,66 @@ Future<void> registerHotkeyResetWindowPos() async {
     _hotKeyAltT,
     keyDownHandler: (hotKey) async {
       await windowManager.center();
+    },
+  );
+}
+
+Future<void> registerHotkeyScale(WidgetRef ref) async {
+  await hotKeyManager.register(
+    _hotKeyCtrlMinus,
+    keyDownHandler: (hotKey) async {
+      final currentScale = ref.read(zoomScaleProvider);
+      final value = (currentScale - 0.05).clamp(0.85, 2.0);
+
+      ref.read(zoomScaleProvider.notifier).state = value;
+      appWindow.minSize = Size(
+        ConstantVar.minWindowWidth * ref.read(zoomScaleProvider),
+        ConstantVar.minWindowHeight * ref.read(zoomScaleProvider),
+      );
+      appWindow.size = Size(
+        ConstantVar.minWindowWidth * ref.read(zoomScaleProvider),
+        ConstantVar.minWindowHeight * ref.read(zoomScaleProvider),
+      );
+      await SharedPrefUtils().setOverallScale(value);
+    },
+  );
+  await hotKeyManager.register(
+    _hotKeyCtrlEqual,
+    keyDownHandler: (hotKey) async {
+      final currentScale = ref.read(zoomScaleProvider);
+      final value = (currentScale + 0.05).clamp(0.85, 2.0);
+
+      ref.read(zoomScaleProvider.notifier).state = value;
+      appWindow.minSize = Size(
+        ConstantVar.minWindowWidth * ref.read(zoomScaleProvider),
+        ConstantVar.minWindowHeight * ref.read(zoomScaleProvider),
+      );
+      appWindow.size = Size(
+        ConstantVar.minWindowWidth * ref.read(zoomScaleProvider),
+        ConstantVar.minWindowHeight * ref.read(zoomScaleProvider),
+      );
+      await SharedPrefUtils().setOverallScale(value);
+    },
+  );
+}
+
+Future<void> registerHotkeyOpacity(WidgetRef ref) async {
+  await hotKeyManager.register(
+    _hotKeyCtrlComma,
+    keyDownHandler: (hotKey) async {
+      final currentScale = ref.read(bgTransparencyProvider);
+      final value = (currentScale - 10).clamp(0, 255);
+      ref.read(bgTransparencyProvider.notifier).state = value.round();
+      await SharedPrefUtils().setBgTransparency(value.round());
+    },
+  );
+  await hotKeyManager.register(
+    _hotKeyCtrlPeriod,
+    keyDownHandler: (hotKey) async {
+      final currentScale = ref.read(bgTransparencyProvider);
+      final value = (currentScale + 10).clamp(0, 255);
+      ref.read(bgTransparencyProvider.notifier).state = value.round();
+      await SharedPrefUtils().setBgTransparency(value.round());
     },
   );
 }
@@ -109,9 +173,24 @@ final HotKey _hotKeyAltT = HotKey(
   scope: HotKeyScope.system,
 );
 
-//TODO
-// final HotKey _hotKeyCtrlMinus = HotKey(
-//   key: PhysicalKeyboardKey.key,
-//   modifiers: [HotKeyModifier.alt],
-//   scope: HotKeyScope.system,
-// );
+final HotKey _hotKeyCtrlMinus = HotKey(
+  key: PhysicalKeyboardKey.minus,
+  modifiers: [HotKeyModifier.control],
+  scope: HotKeyScope.inapp,
+);
+final HotKey _hotKeyCtrlEqual = HotKey(
+  key: PhysicalKeyboardKey.equal,
+  modifiers: [HotKeyModifier.control],
+  scope: HotKeyScope.inapp,
+);
+
+final HotKey _hotKeyCtrlComma = HotKey(
+  key: PhysicalKeyboardKey.comma,
+  modifiers: [HotKeyModifier.control],
+  scope: HotKeyScope.inapp,
+);
+final HotKey _hotKeyCtrlPeriod = HotKey(
+  key: PhysicalKeyboardKey.period,
+  modifiers: [HotKeyModifier.control],
+  scope: HotKeyScope.inapp,
+);
