@@ -39,7 +39,7 @@ final class CustomMenuItem<T> extends ContextMenuItem<T> {
   ]) {
     bool isFocused = menuState.focusedEntry == this;
 
-    final textStyle = GoogleFonts.poppins(
+    final textStyle = GoogleFonts.inter(
       color: textColor ?? Colors.white,
       fontWeight: FontWeight.w500,
       fontSize: 12 * scale,

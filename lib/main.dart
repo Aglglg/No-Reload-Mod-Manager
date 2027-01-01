@@ -8,6 +8,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_context_menu/flutter_context_menu.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:gamepads/gamepads.dart';
+import 'package:no_reload_mod_manager/navigation/gamepad_nav.dart';
 import 'package:no_reload_mod_manager/navigation/keyboard_nav.dart';
 import 'package:no_reload_mod_manager/navigation/nav_item.dart';
 import 'package:no_reload_mod_manager/page/settings_page.dart';
@@ -326,7 +328,7 @@ class _MyAppState extends ConsumerState<MyApp> with WindowListener {
                     ref.read(boolProvider.notifier).state =
                         !ref.read(boolProvider);
                   },
-                  child: UnselectOnEmptyHover(child: child!),
+                  child: GamepadNav(child: UnselectOnEmptyHover(child: child!)),
                 ),
           ),
       localizationsDelegates: context.localizationDelegates,
@@ -608,43 +610,53 @@ class _MainViewState extends ConsumerState<MainView>
 
   List<Widget> _views = [TabKeybinds(), TabModsLoading(), TabSettings()];
 
-  void setupGamepadNavigation() {
-    if (!Platform.isWindows) return;
-    XInputManager.enableXInput();
-    final Controller controller = Controller(
-      index: 0,
-      buttonsCombination: {
-        {ControllerButton.LEFT_THUMB, ControllerButton.B_BUTTON}: () {
-          if (ref.read(hotkeyGamepadProvider) == HotkeyGamepad.lsB) {
-            toggleWindow();
-          }
+  StreamSubscription? gamepadSubscription;
+  final Set<GamepadButton> heldButtons = {};
+
+  void setupGamepadWindowShortcut() {
+    /// WINDOWS USE XINPUT GAMEPAD PACKAGE, WORKS EVEN WHEN UNFOCUSED
+    /// NOT AVAILABLE ON LINUX
+    if (Platform.isWindows) {
+      XInputManager.enableXInput();
+
+      final controller = Controller(
+        index: 0,
+        buttonsCombination: {
+          for (final combo in windowsGamepadCombos.entries)
+            combo.value: () {
+              if (ref.read(hotkeyGamepadProvider) == combo.key) {
+                toggleWindow();
+              }
+            },
         },
-        {ControllerButton.LEFT_THUMB, ControllerButton.A_BUTTON}: () {
-          if (ref.read(hotkeyGamepadProvider) == HotkeyGamepad.lsA) {
-            toggleWindow();
-          }
-        },
-        {ControllerButton.LEFT_THUMB, ControllerButton.RIGHT_SHOULDER}: () {
-          if (ref.read(hotkeyGamepadProvider) == HotkeyGamepad.lsRb) {
-            toggleWindow();
-          }
-        },
-        {ControllerButton.BACK, ControllerButton.START}: () {
-          if (ref.read(hotkeyGamepadProvider) == HotkeyGamepad.selectStart) {
-            toggleWindow();
-          }
-        },
-        {ControllerButton.LEFT_THUMB, ControllerButton.RIGHT_THUMB}: () {
-          if (ref.read(hotkeyGamepadProvider) == HotkeyGamepad.lsRs) {
-            toggleWindow();
-          }
-        },
-      },
-    );
-    controller.leftVibrationSpeed = 56535;
-    controller.rightVibrationSpeed = 56535;
-    controller.buttonsMapping = {};
-    controller.listen();
+      );
+
+      controller.buttonsMapping = {}; // Needed even if it's empty
+      controller.listen();
+    }
+    /// LINUX USE GAMEPADS PACKAGE, WORKS EVEN ON BACKGROUND ON LINUX ONLY
+    /// This package also used on app navigation system
+    else if (Platform.isLinux) {
+      gamepadSubscription = Gamepads.normalizedEvents.listen((event) {
+        final button = event.button;
+        if (button == null) return; // Stick movement, not a button
+
+        if (event.value == 0) {
+          heldButtons.remove(button); // Released
+          return;
+        }
+
+        final isNewPress = heldButtons.add(button);
+        if (!isNewPress) return; // Already held, don't toggle again
+
+        final combo = linuxGamepadCombos[ref.read(hotkeyGamepadProvider)];
+        if (combo == null) return;
+
+        if (combo.contains(button) && heldButtons.containsAll(combo)) {
+          toggleWindow();
+        }
+      });
+    }
   }
 
   Future<void> loadNetworkDatas() async {
@@ -851,6 +863,7 @@ class _MainViewState extends ConsumerState<MainView>
     windowManager.removeListener(this);
     await hotKeyManager.unregisterAll();
     _tabController.dispose();
+    await gamepadSubscription?.cancel();
     super.dispose();
   }
 
@@ -858,7 +871,7 @@ class _MainViewState extends ConsumerState<MainView>
   void initState() {
     super.initState();
     tray.trayManager.addListener(this);
-    setupGamepadNavigation();
+    setupGamepadWindowShortcut();
 
     ref.listenManual(targetGameProvider, (previous, next) {
       checkIsModsPathValidAndReady();
@@ -1117,7 +1130,7 @@ class _MainViewState extends ConsumerState<MainView>
               ),
               content: Text(
                 "Please update to the latest version".tr(),
-                style: GoogleFonts.poppins(
+                style: GoogleFonts.inter(
                   color: Colors.yellow,
                   fontSize: 14 * ref.read(zoomScaleProvider),
                   fontWeight: FontWeight.w500,
@@ -1168,7 +1181,7 @@ class _MainViewState extends ConsumerState<MainView>
               ),
               content: Text(
                 message,
-                style: GoogleFonts.poppins(
+                style: GoogleFonts.inter(
                   color: Colors.yellow,
                   fontSize: 13 * ref.read(zoomScaleProvider),
                 ),
@@ -1476,7 +1489,7 @@ class _MainViewState extends ConsumerState<MainView>
                 alignment: Alignment.bottomCenter,
                 child: Text(
                   'Experimental Version',
-                  style: GoogleFonts.poppins(
+                  style: GoogleFonts.inter(
                     color: Colors.transparent,
                     fontSize: 10 * sss,
                     fontWeight: FontWeight.bold,
@@ -1692,7 +1705,7 @@ class _UpdateModDataSnackbarButtonState
             Expanded(
               child: Text(
                 'Do not forget to press Update Mod Data'.tr(),
-                style: GoogleFonts.poppins(
+                style: GoogleFonts.inter(
                   color: Colors.yellow,
                   fontStyle: FontStyle.normal,
                   fontWeight: FontWeight.w600,
@@ -1726,7 +1739,7 @@ class _UpdateModDataSnackbarButtonState
               },
               child: Text(
                 'Update Mod Data'.tr(),
-                style: GoogleFonts.poppins(
+                style: GoogleFonts.inter(
                   color: getAccentColor(ref),
                   fontWeight: FontWeight.w600,
                   fontSize: 14 * ref.read(zoomScaleProvider),
@@ -1971,7 +1984,7 @@ class _RandomTipsState extends ConsumerState<RandomTips>
                     onTap: _handleTap,
                     child: Text(
                       ref.watch(randomTipsProvider),
-                      style: GoogleFonts.poppins(
+                      style: GoogleFonts.inter(
                         color: const Color.fromARGB(200, 33, 149, 243),
                         fontSize: 11 * sss,
                         fontWeight: FontWeight.w500,

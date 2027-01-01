@@ -94,7 +94,7 @@ class _TabModsGridState extends ConsumerState<TabModsGrid> {
                       textAlign: TextAlign.center,
                       overflow: TextOverflow.ellipsis,
                       softWrap: false,
-                      style: GoogleFonts.poppins(
+                      style: GoogleFonts.inter(
                         color: getAccentColor(ref),
                         fontSize: 12 * sss,
                         fontWeight: FontWeight.w500,
@@ -169,10 +169,10 @@ class _TabModsGridState extends ConsumerState<TabModsGrid> {
                   hintText:
                       'Search group by name or real folder name only'.tr(),
                   hintStyle: WidgetStatePropertyAll(
-                    GoogleFonts.poppins(fontSize: 13 * sss),
+                    GoogleFonts.inter(fontSize: 13 * sss),
                   ),
                   textStyle: WidgetStatePropertyAll(
-                    GoogleFonts.poppins(fontSize: 13 * sss),
+                    GoogleFonts.inter(fontSize: 13 * sss),
                   ),
                   shape: WidgetStatePropertyAll(
                     RoundedRectangleBorder(
@@ -534,7 +534,7 @@ class _GroupAreaState extends ConsumerState<GroupAreaGrid>
                               content: Text(
                                 'Max group reached (500 Groups). Unable to add more group.'
                                     .tr(),
-                                style: GoogleFonts.poppins(
+                                style: GoogleFonts.inter(
                                   color: Colors.yellow,
                                   fontSize: 13 * sss,
                                 ),
@@ -657,7 +657,7 @@ class _GroupAreaState extends ConsumerState<GroupAreaGrid>
                                         content: Text(
                                           'Max group reached (500 Groups). Unable to add more group.'
                                               .tr(),
-                                          style: GoogleFonts.poppins(
+                                          style: GoogleFonts.inter(
                                             color: Colors.yellow,
                                             fontSize: 13 * sss,
                                           ),
@@ -742,7 +742,7 @@ class _GroupAreaState extends ConsumerState<GroupAreaGrid>
                                             content: Text(
                                               'Auto group icon failed. No matching character hash.'
                                                   .tr(),
-                                              style: GoogleFonts.poppins(
+                                              style: GoogleFonts.inter(
                                                 color: Colors.yellow,
                                                 fontSize: 13 * sss,
                                               ),
@@ -1246,7 +1246,7 @@ class _GroupAreaState extends ConsumerState<GroupAreaGrid>
                               verticalOffset: 55 * sss,
                               message:
                                   "${groupData.groupName}\n${p.basename(groupData.groupPath)}",
-                              textStyle: GoogleFonts.poppins(
+                              textStyle: GoogleFonts.inter(
                                 color: Colors.black,
                                 fontWeight: FontWeight.w500,
                                 fontSize: 12 * sss,
@@ -1487,7 +1487,7 @@ class _GroupAreaState extends ConsumerState<GroupAreaGrid>
                 enabled: groupTextFieldEnabled,
                 cursorColor: getAccentColor(ref),
                 textAlign: TextAlign.center,
-                style: GoogleFonts.poppins(
+                style: GoogleFonts.inter(
                   color: Colors.white,
                   fontSize: 14 * sss,
                   fontWeight: FontWeight.w600,
@@ -1496,7 +1496,7 @@ class _GroupAreaState extends ConsumerState<GroupAreaGrid>
                   isDense: true,
                   contentPadding: EdgeInsets.all(0),
                   hintText: "Group Name".tr(),
-                  hintStyle: GoogleFonts.poppins(
+                  hintStyle: GoogleFonts.inter(
                     color: const Color.fromARGB(90, 255, 255, 255),
                     fontSize: 13 * sss,
                     fontWeight: FontWeight.w500,

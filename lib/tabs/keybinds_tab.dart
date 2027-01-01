@@ -333,11 +333,11 @@ class _TabKeybindsState extends ConsumerState<TabKeybinds> with WindowListener {
     final spacing = 9.0 * sss;
     final List<double> widths = [];
 
-    final boldStyle = GoogleFonts.poppins(
+    final boldStyle = GoogleFonts.inter(
       fontSize: 13 * sss,
       fontWeight: FontWeight.bold,
     );
-    final normalStyle = GoogleFonts.poppins(
+    final normalStyle = GoogleFonts.inter(
       fontSize: 13 * sss,
       fontWeight: FontWeight.w400,
     );
@@ -538,7 +538,7 @@ class _TabKeybindsState extends ConsumerState<TabKeybinds> with WindowListener {
             content: Text(
               'Each section name must be unique (case-insensitive), to ensure all keys are working.'
                   .tr(),
-              style: GoogleFonts.poppins(
+              style: GoogleFonts.inter(
                 color: Colors.yellow,
                 fontSize: 13 * ref.read(zoomScaleProvider),
               ),
@@ -562,7 +562,7 @@ class _TabKeybindsState extends ConsumerState<TabKeybinds> with WindowListener {
           ),
           content: Text(
             "Don't forget to reload the mod with F10.".tr(),
-            style: GoogleFonts.poppins(
+            style: GoogleFonts.inter(
               color: Colors.yellow,
               fontSize: 13 * ref.read(zoomScaleProvider),
             ),
@@ -598,7 +598,7 @@ class _TabKeybindsState extends ConsumerState<TabKeybinds> with WindowListener {
                       groupName == "casual"
                           ? modData!.modName
                           : "$groupName - ${modData!.modName}",
-                      style: GoogleFonts.poppins(
+                      style: GoogleFonts.inter(
                         color: Colors.white,
                         fontWeight: FontWeight.w600,
                         fontSize: 14 * sss,
@@ -636,7 +636,7 @@ class _TabKeybindsState extends ConsumerState<TabKeybinds> with WindowListener {
                         Container(width: 15 * sss),
                         Text(
                           'Click keybind to simulate keypress'.tr(),
-                          style: GoogleFonts.poppins(
+                          style: GoogleFonts.inter(
                             color: const Color.fromARGB(255, 255, 255, 255),
                             fontSize: 12 * sss,
                             fontWeight: FontWeight.w500,
@@ -780,7 +780,7 @@ class _TabKeybindsState extends ConsumerState<TabKeybinds> with WindowListener {
                           isEditing
                               ? "Save Keybinds".tr()
                               : "Edit Keybinds".tr(),
-                          style: GoogleFonts.poppins(
+                          style: GoogleFonts.inter(
                             color: getAccentColor(ref),
                             fontSize: 13,
                             fontWeight: FontWeight.w600,
@@ -794,7 +794,7 @@ class _TabKeybindsState extends ConsumerState<TabKeybinds> with WindowListener {
                           },
                           child: Text(
                             "Enable All Keybinds".tr(),
-                            style: GoogleFonts.poppins(
+                            style: GoogleFonts.inter(
                               color: getAccentColor(ref),
                               fontSize: 13,
                               fontWeight: FontWeight.w600,
@@ -808,7 +808,7 @@ class _TabKeybindsState extends ConsumerState<TabKeybinds> with WindowListener {
                           },
                           child: Text(
                             "Disable All Keybinds".tr(),
-                            style: GoogleFonts.poppins(
+                            style: GoogleFonts.inter(
                               color: getAccentColor(ref),
                               fontSize: 13,
                               fontWeight: FontWeight.w600,
@@ -838,7 +838,7 @@ class _TabKeybindsState extends ConsumerState<TabKeybinds> with WindowListener {
             textAlign: TextAlign.center,
             overflow: TextOverflow.ellipsis,
             softWrap: false,
-            style: GoogleFonts.poppins(
+            style: GoogleFonts.inter(
               color: Colors.white,
               fontSize: 12 * sss,
               fontWeight: FontWeight.w500,
@@ -919,10 +919,7 @@ class _KeyCardState extends ConsumerState<_KeyCard> {
           ),
           content: Text(
             'Invalid keys'.tr(),
-            style: GoogleFonts.poppins(
-              color: Colors.yellow,
-              fontSize: 13 * sss,
-            ),
+            style: GoogleFonts.inter(color: Colors.yellow, fontSize: 13 * sss),
           ),
           dismissDirection: DismissDirection.down,
         ),
@@ -998,7 +995,7 @@ class _KeyCardState extends ConsumerState<_KeyCard> {
                   ),
                   maxLines: null,
                   keyboardType: TextInputType.none,
-                  style: GoogleFonts.poppins(
+                  style: GoogleFonts.inter(
                     fontWeight: FontWeight.bold,
                     color: Colors.white,
                     fontSize: 13 * sss,
@@ -1059,7 +1056,7 @@ class _KeyCardState extends ConsumerState<_KeyCard> {
                                 ),
                                 maxLines: null,
                                 keyboardType: TextInputType.none,
-                                style: GoogleFonts.poppins(
+                                style: GoogleFonts.inter(
                                   fontWeight: FontWeight.w400,
                                   color: Colors.white,
                                   fontSize: 13 * sss,
@@ -1082,7 +1079,7 @@ class _KeyCardState extends ConsumerState<_KeyCard> {
                               ),
                               maxLines: null,
                               keyboardType: TextInputType.none,
-                              style: GoogleFonts.poppins(
+                              style: GoogleFonts.inter(
                                 fontWeight: FontWeight.w400,
                                 color: Colors.white,
                                 fontSize: 13 * sss,

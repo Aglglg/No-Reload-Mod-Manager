@@ -1,11 +1,13 @@
 import 'package:bitsdojo_window/bitsdojo_window.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:gamepads/gamepads.dart';
 import 'package:hotkey_manager/hotkey_manager.dart';
 import 'package:no_reload_mod_manager/utils/constant_var.dart';
 import 'package:no_reload_mod_manager/utils/shared_pref.dart';
 import 'package:no_reload_mod_manager/utils/state_providers.dart';
 import 'package:window_manager/window_manager.dart';
+import 'package:xinput_gamepad/xinput_gamepad.dart';
 
 Future<void> registerHotkeyResetWindowPos() async {
   await hotKeyManager.register(
@@ -194,3 +196,24 @@ final HotKey _hotKeyCtrlPeriod = HotKey(
   modifiers: [HotKeyModifier.control],
   scope: HotKeyScope.inapp,
 );
+
+const linuxGamepadCombos = {
+  HotkeyGamepad.lsB: {GamepadButton.leftStick, GamepadButton.b},
+  HotkeyGamepad.lsA: {GamepadButton.leftStick, GamepadButton.a},
+  HotkeyGamepad.lsRb: {GamepadButton.leftStick, GamepadButton.rightBumper},
+  HotkeyGamepad.selectStart: {GamepadButton.back, GamepadButton.start},
+  HotkeyGamepad.lsRs: {GamepadButton.leftStick, GamepadButton.rightStick},
+};
+final windowsGamepadCombos = {
+  HotkeyGamepad.lsB: {ControllerButton.LEFT_THUMB, ControllerButton.B_BUTTON},
+  HotkeyGamepad.lsA: {ControllerButton.LEFT_THUMB, ControllerButton.A_BUTTON},
+  HotkeyGamepad.lsRb: {
+    ControllerButton.LEFT_THUMB,
+    ControllerButton.RIGHT_SHOULDER,
+  },
+  HotkeyGamepad.selectStart: {ControllerButton.BACK, ControllerButton.START},
+  HotkeyGamepad.lsRs: {
+    ControllerButton.LEFT_THUMB,
+    ControllerButton.RIGHT_THUMB,
+  },
+};

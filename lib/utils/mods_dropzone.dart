@@ -59,7 +59,7 @@ class _ModsDropZoneState extends ConsumerState<ModsDropZone> {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         content: Text(
           text,
-          style: GoogleFonts.poppins(
+          style: GoogleFonts.inter(
             color: Colors.yellow,
             fontSize: 13 * ref.read(zoomScaleProvider),
           ),

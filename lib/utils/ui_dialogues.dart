@@ -56,7 +56,7 @@ class _GenerateGroupIcoFileDialogState
       contents = [
         TextSpan(
           text: "Generate ico files for all group folders?".tr(),
-          style: GoogleFonts.poppins(
+          style: GoogleFonts.inter(
             color: Colors.grey,
             fontWeight: FontWeight.w400,
             fontSize: 14,
@@ -67,7 +67,7 @@ class _GenerateGroupIcoFileDialogState
           text:
               "It may takes some times depending on how many groups you have."
                   .tr(),
-          style: GoogleFonts.poppins(
+          style: GoogleFonts.inter(
             color: const Color.fromARGB(255, 255, 255, 255),
             fontWeight: FontWeight.bold,
             fontSize: 14,
@@ -100,7 +100,7 @@ class _GenerateGroupIcoFileDialogState
           ...contents,
           TextSpan(
             text: "Generating folder icon".tr(args: [p.basename(group.$1)]),
-            style: GoogleFonts.poppins(
+            style: GoogleFonts.inter(
               color: Colors.white,
               fontSize: 14,
               fontWeight: FontWeight.bold,
@@ -117,7 +117,7 @@ class _GenerateGroupIcoFileDialogState
         newContents.add(
           TextSpan(
             text: "Generated folder icon".tr(args: [p.basename(group.$1)]),
-            style: GoogleFonts.poppins(color: Colors.white, fontSize: 14),
+            style: GoogleFonts.inter(color: Colors.white, fontSize: 14),
           ),
         );
         contents = newContents;
@@ -131,7 +131,7 @@ class _GenerateGroupIcoFileDialogState
         ...contents,
         TextSpan(
           text: "Task completed!".tr(),
-          style: GoogleFonts.poppins(
+          style: GoogleFonts.inter(
             color: Colors.green,
             fontSize: 14,
             fontWeight: FontWeight.bold,
@@ -157,14 +157,11 @@ class _GenerateGroupIcoFileDialogState
   Widget build(BuildContext context) {
     return Stack(
       children: [
-        MoveWindow(),
+        MoveWindow(onDoubleTap: () {}),
         AlertDialog(
           title: Text(
             "Generate group folder icon".tr(),
-            style: GoogleFonts.poppins(
-              fontWeight: FontWeight.w600,
-              fontSize: 18,
-            ),
+            style: GoogleFonts.inter(fontWeight: FontWeight.w600, fontSize: 18),
           ),
           content: ConstrainedBox(
             constraints: BoxConstraints(
@@ -195,7 +192,7 @@ class _GenerateGroupIcoFileDialogState
                       },
                       child: Text(
                         'Cancel'.tr(),
-                        style: GoogleFonts.poppins(color: getAccentColor(ref)),
+                        style: GoogleFonts.inter(color: getAccentColor(ref)),
                       ),
                     ),
                     TextButton(
@@ -204,7 +201,7 @@ class _GenerateGroupIcoFileDialogState
                       },
                       child: Text(
                         'Confirm'.tr(),
-                        style: GoogleFonts.poppins(color: getAccentColor(ref)),
+                        style: GoogleFonts.inter(color: getAccentColor(ref)),
                       ),
                     ),
                   ]
@@ -219,7 +216,7 @@ class _GenerateGroupIcoFileDialogState
                       },
                       child: Text(
                         'Confirm'.tr(),
-                        style: GoogleFonts.poppins(color: getAccentColor(ref)),
+                        style: GoogleFonts.inter(color: getAccentColor(ref)),
                       ),
                     ),
                   ],
@@ -237,14 +234,11 @@ class ChangeLanguageDialog extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return Stack(
       children: [
-        MoveWindow(),
+        MoveWindow(onDoubleTap: () {}),
         AlertDialog(
           title: Text(
             'Change language'.tr(),
-            style: GoogleFonts.poppins(
-              fontWeight: FontWeight.w600,
-              fontSize: 18,
-            ),
+            style: GoogleFonts.inter(fontWeight: FontWeight.w600, fontSize: 18),
           ),
           content: ConstrainedBox(
             constraints: BoxConstraints(
@@ -256,7 +250,7 @@ class ChangeLanguageDialog extends ConsumerWidget {
                   children: [
                     TextSpan(
                       text: 'Language changed, please Restart.'.tr(),
-                      style: GoogleFonts.poppins(color: Colors.white),
+                      style: GoogleFonts.inter(color: Colors.white),
                     ),
                   ],
                 ),
@@ -272,7 +266,7 @@ class ChangeLanguageDialog extends ConsumerWidget {
               },
               child: Text(
                 'Restart'.tr(),
-                style: GoogleFonts.poppins(color: getAccentColor(ref)),
+                style: GoogleFonts.inter(color: getAccentColor(ref)),
               ),
             ),
           ],
@@ -314,7 +308,7 @@ class _PrefCorruptedDialogState extends ConsumerState<PrefCorruptedDialog> {
           text:
               "Settings data corrupted. Data automatically deleted to prevent error."
                   .tr(),
-          style: GoogleFonts.poppins(color: Colors.white),
+          style: GoogleFonts.inter(color: Colors.white),
         ),
       );
       contents.add(
@@ -322,7 +316,7 @@ class _PrefCorruptedDialogState extends ConsumerState<PrefCorruptedDialog> {
           text:
               "Make sure to re-check 'Mods Path' and anything else, on Settings tab."
                   .tr(),
-          style: GoogleFonts.poppins(
+          style: GoogleFonts.inter(
             color: Colors.white,
             fontWeight: FontWeight.w500,
           ),
@@ -331,7 +325,7 @@ class _PrefCorruptedDialogState extends ConsumerState<PrefCorruptedDialog> {
       contents.add(
         TextSpan(
           text: "Don't worry, mod datas are still fine!".tr(),
-          style: GoogleFonts.poppins(
+          style: GoogleFonts.inter(
             color: Colors.green,
             fontWeight: FontWeight.bold,
           ),
@@ -358,14 +352,11 @@ class _PrefCorruptedDialogState extends ConsumerState<PrefCorruptedDialog> {
   Widget build(BuildContext context) {
     return Stack(
       children: [
-        MoveWindow(),
+        MoveWindow(onDoubleTap: () {}),
         AlertDialog(
           title: Text(
             'Warning'.tr(),
-            style: GoogleFonts.poppins(
-              fontWeight: FontWeight.w600,
-              fontSize: 18,
-            ),
+            style: GoogleFonts.inter(fontWeight: FontWeight.w600, fontSize: 18),
           ),
           content: ConstrainedBox(
             constraints: BoxConstraints(
@@ -393,7 +384,7 @@ class _PrefCorruptedDialogState extends ConsumerState<PrefCorruptedDialog> {
               },
               child: Text(
                 'Close'.tr(),
-                style: GoogleFonts.poppins(color: getAccentColor(ref)),
+                style: GoogleFonts.inter(color: getAccentColor(ref)),
               ),
             ),
           ],
@@ -531,12 +522,12 @@ class _SupportAndStatsDialogState extends ConsumerState<SupportAndStatsDialog> {
   Widget build(BuildContext context) {
     return Stack(
       children: [
-        MoveWindow(),
+        MoveWindow(onDoubleTap: () {}),
         AlertDialog(
           title: Center(
             child: Text(
               'Statistics'.tr(),
-              style: GoogleFonts.poppins(
+              style: GoogleFonts.inter(
                 fontWeight: FontWeight.w600,
                 fontSize: 18,
               ),
@@ -577,7 +568,7 @@ class _SupportAndStatsDialogState extends ConsumerState<SupportAndStatsDialog> {
                       onPressed: () => _handleAnswer('No'.tr(), isYes: false),
                       child: Text(
                         'No'.tr(),
-                        style: GoogleFonts.poppins(
+                        style: GoogleFonts.inter(
                           color: getAccentColor(ref),
                           fontWeight: FontWeight.bold,
                         ),
@@ -587,7 +578,7 @@ class _SupportAndStatsDialogState extends ConsumerState<SupportAndStatsDialog> {
                       onPressed: () => _handleAnswer('Yes'.tr(), isYes: true),
                       child: Text(
                         'Yes'.tr(),
-                        style: GoogleFonts.poppins(
+                        style: GoogleFonts.inter(
                           color: getAccentColor(ref),
                           fontWeight: FontWeight.bold,
                         ),
@@ -605,34 +596,34 @@ class _SupportAndStatsDialogState extends ConsumerState<SupportAndStatsDialog> {
       const SizedBox(height: 16),
       Text(
         '${'Groups'.tr()}: $_groupsCount',
-        style: GoogleFonts.poppins(fontSize: 14, fontWeight: FontWeight.w500),
+        style: GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w500),
       ),
       const SizedBox(height: 4),
       Text(
         '${'Mods'.tr()}: $_modsCount',
-        style: GoogleFonts.poppins(fontSize: 14, fontWeight: FontWeight.w500),
+        style: GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w500),
       ),
       const SizedBox(height: 4),
       Text(
         'Days used'.tr(args: [_daysUsed.toString()]),
-        style: GoogleFonts.poppins(fontSize: 14, fontWeight: FontWeight.w500),
+        style: GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w500),
       ),
       if (_usedSinceV1) ...[
         const SizedBox(height: 4),
         Text(
           "Using NRMM since v1".tr(),
-          style: GoogleFonts.poppins(fontSize: 14, fontWeight: FontWeight.w500),
+          style: GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w500),
         ),
       ],
       const SizedBox(height: 15),
       Text(
         "NRMM runs on donations alone".tr(),
         textAlign: TextAlign.center,
-        style: GoogleFonts.poppins(fontSize: 14, fontWeight: FontWeight.w500),
+        style: GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w500),
       ),
       Text(
         "Support the dev?".tr(),
-        style: GoogleFonts.poppins(
+        style: GoogleFonts.inter(
           fontSize: 14,
           fontWeight: FontWeight.bold,
           color: Colors.green,
@@ -645,7 +636,7 @@ class _SupportAndStatsDialogState extends ConsumerState<SupportAndStatsDialog> {
     return [
       Text(
         "Support the dev?".tr(),
-        style: GoogleFonts.poppins(
+        style: GoogleFonts.inter(
           fontSize: 14,
           fontWeight: FontWeight.w500,
           color: Colors.green,
@@ -654,7 +645,7 @@ class _SupportAndStatsDialogState extends ConsumerState<SupportAndStatsDialog> {
       const SizedBox(height: 4),
       Text(
         _choice ?? '',
-        style: GoogleFonts.poppins(fontSize: 14, fontWeight: FontWeight.w500),
+        style: GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w500),
       ),
       const SizedBox(height: 16),
       Image.asset(
@@ -708,7 +699,7 @@ class _OnDropFolderDialogState extends ConsumerState<OnDropModFolderDialog> {
   List<TextSpan> contents = [
     TextSpan(
       text: "Checking folders...".tr(),
-      style: GoogleFonts.poppins(color: Colors.white, fontSize: 14),
+      style: GoogleFonts.inter(color: Colors.white, fontSize: 14),
     ),
   ];
 
@@ -887,7 +878,7 @@ class _OnDropFolderDialogState extends ConsumerState<OnDropModFolderDialog> {
     resultLogs.add(
       TextSpan(
         text: "Valid folders detected:".tr(),
-        style: GoogleFonts.poppins(
+        style: GoogleFonts.inter(
           color: Colors.green,
           fontWeight: FontWeight.w600,
           fontSize: 14,
@@ -898,7 +889,7 @@ class _OnDropFolderDialogState extends ConsumerState<OnDropModFolderDialog> {
       resultLogs.add(
         TextSpan(
           text: "${p.basename(archive.path)}\n",
-          style: GoogleFonts.poppins(
+          style: GoogleFonts.inter(
             color: Colors.grey,
             fontSize: 13,
             fontWeight: FontWeight.w400,
@@ -910,7 +901,7 @@ class _OnDropFolderDialogState extends ConsumerState<OnDropModFolderDialog> {
       resultLogs.add(
         TextSpan(
           text: "${p.basename(folder.path)}\n",
-          style: GoogleFonts.poppins(
+          style: GoogleFonts.inter(
             color: Colors.grey,
             fontSize: 13,
             fontWeight: FontWeight.w400,
@@ -922,7 +913,7 @@ class _OnDropFolderDialogState extends ConsumerState<OnDropModFolderDialog> {
       resultLogs.add(
         TextSpan(
           text: "${'None'.tr()}\n",
-          style: GoogleFonts.poppins(
+          style: GoogleFonts.inter(
             color: Colors.grey,
             fontSize: 13,
             fontWeight: FontWeight.w400,
@@ -936,7 +927,7 @@ class _OnDropFolderDialogState extends ConsumerState<OnDropModFolderDialog> {
       resultLogs.add(
         TextSpan(
           text: "Folders excluded (on _MANAGED_ path):".tr(),
-          style: GoogleFonts.poppins(
+          style: GoogleFonts.inter(
             color: Colors.red,
             fontWeight: FontWeight.w600,
             fontSize: 14,
@@ -948,7 +939,7 @@ class _OnDropFolderDialogState extends ConsumerState<OnDropModFolderDialog> {
       resultLogs.add(
         TextSpan(
           text: "${p.basename(folder.path)}\n",
-          style: GoogleFonts.poppins(
+          style: GoogleFonts.inter(
             color: Colors.grey,
             fontSize: 13,
             fontWeight: FontWeight.w400,
@@ -960,7 +951,7 @@ class _OnDropFolderDialogState extends ConsumerState<OnDropModFolderDialog> {
       resultLogs.add(
         TextSpan(
           text: "Please move these folders outside first".tr(),
-          style: GoogleFonts.poppins(
+          style: GoogleFonts.inter(
             color: const Color.fromARGB(255, 189, 170, 0),
             fontWeight: FontWeight.w400,
             fontSize: 13,
@@ -974,7 +965,7 @@ class _OnDropFolderDialogState extends ConsumerState<OnDropModFolderDialog> {
       resultLogs.add(
         TextSpan(
           text: "Folders excluded for safety (on this tool exe path):".tr(),
-          style: GoogleFonts.poppins(
+          style: GoogleFonts.inter(
             color: Colors.red,
             fontWeight: FontWeight.w600,
             fontSize: 14,
@@ -986,7 +977,7 @@ class _OnDropFolderDialogState extends ConsumerState<OnDropModFolderDialog> {
       resultLogs.add(
         TextSpan(
           text: "${p.basename(folder.path)}\n",
-          style: GoogleFonts.poppins(
+          style: GoogleFonts.inter(
             color: Colors.grey,
             fontSize: 13,
             fontWeight: FontWeight.w400,
@@ -1000,7 +991,7 @@ class _OnDropFolderDialogState extends ConsumerState<OnDropModFolderDialog> {
           text:
               "Adding folders from this tool path might break this tool functionality"
                   .tr(),
-          style: GoogleFonts.poppins(
+          style: GoogleFonts.inter(
             color: const Color.fromARGB(255, 189, 170, 0),
             fontWeight: FontWeight.w400,
             fontSize: 13,
@@ -1016,7 +1007,7 @@ class _OnDropFolderDialogState extends ConsumerState<OnDropModFolderDialog> {
           text:
               "Folders excluded for safety (parent folder of this tool exe path):"
                   .tr(),
-          style: GoogleFonts.poppins(
+          style: GoogleFonts.inter(
             color: Colors.red,
             fontWeight: FontWeight.w600,
             fontSize: 14,
@@ -1028,7 +1019,7 @@ class _OnDropFolderDialogState extends ConsumerState<OnDropModFolderDialog> {
       resultLogs.add(
         TextSpan(
           text: "${p.basename(folder.path)}\n",
-          style: GoogleFonts.poppins(
+          style: GoogleFonts.inter(
             color: Colors.grey,
             fontSize: 13,
             fontWeight: FontWeight.w400,
@@ -1040,7 +1031,7 @@ class _OnDropFolderDialogState extends ConsumerState<OnDropModFolderDialog> {
       resultLogs.add(
         TextSpan(
           text: "This folder contains this tool exe file".tr(),
-          style: GoogleFonts.poppins(
+          style: GoogleFonts.inter(
             color: const Color.fromARGB(255, 189, 170, 0),
             fontWeight: FontWeight.w400,
             fontSize: 13,
@@ -1056,7 +1047,7 @@ class _OnDropFolderDialogState extends ConsumerState<OnDropModFolderDialog> {
           text:
               "Folders excluded because folder is parent folder of target group folder:"
                   .tr(),
-          style: GoogleFonts.poppins(
+          style: GoogleFonts.inter(
             color: Colors.red,
             fontWeight: FontWeight.w600,
             fontSize: 14,
@@ -1068,7 +1059,7 @@ class _OnDropFolderDialogState extends ConsumerState<OnDropModFolderDialog> {
       resultLogs.add(
         TextSpan(
           text: "${p.basename(folder.path)}\n",
-          style: GoogleFonts.poppins(
+          style: GoogleFonts.inter(
             color: Colors.grey,
             fontSize: 13,
             fontWeight: FontWeight.w400,
@@ -1082,7 +1073,7 @@ class _OnDropFolderDialogState extends ConsumerState<OnDropModFolderDialog> {
           text:
               "This folder contains the target group folder/parent folder of target group"
                   .tr(),
-          style: GoogleFonts.poppins(
+          style: GoogleFonts.inter(
             color: const Color.fromARGB(255, 189, 170, 0),
             fontWeight: FontWeight.w400,
             fontSize: 13,
@@ -1096,7 +1087,7 @@ class _OnDropFolderDialogState extends ConsumerState<OnDropModFolderDialog> {
       resultLogs.add(
         TextSpan(
           text: "Folders excluded to prevent unexpected error:".tr(),
-          style: GoogleFonts.poppins(
+          style: GoogleFonts.inter(
             color: Colors.red,
             fontWeight: FontWeight.w600,
             fontSize: 14,
@@ -1108,7 +1099,7 @@ class _OnDropFolderDialogState extends ConsumerState<OnDropModFolderDialog> {
       resultLogs.add(
         TextSpan(
           text: "${p.basename(folder.path)}\n",
-          style: GoogleFonts.poppins(
+          style: GoogleFonts.inter(
             color: Colors.grey,
             fontSize: 13,
             fontWeight: FontWeight.w400,
@@ -1122,7 +1113,7 @@ class _OnDropFolderDialogState extends ConsumerState<OnDropModFolderDialog> {
           text:
               "This folder contains subfolders with name _MANAGED_ or is parent folder of _MANAGED_ folder"
                   .tr(),
-          style: GoogleFonts.poppins(
+          style: GoogleFonts.inter(
             color: const Color.fromARGB(255, 189, 170, 0),
             fontWeight: FontWeight.w400,
             fontSize: 13,
@@ -1159,14 +1150,11 @@ class _OnDropFolderDialogState extends ConsumerState<OnDropModFolderDialog> {
   Widget build(BuildContext context) {
     return Stack(
       children: [
-        MoveWindow(),
+        MoveWindow(onDoubleTap: () {}),
         AlertDialog(
           title: Text(
             widget.dialogTitleText,
-            style: GoogleFonts.poppins(
-              fontWeight: FontWeight.w600,
-              fontSize: 18,
-            ),
+            style: GoogleFonts.inter(fontWeight: FontWeight.w600, fontSize: 18),
           ),
           content: ConstrainedBox(
             constraints: BoxConstraints(
@@ -1197,7 +1185,7 @@ class _OnDropFolderDialogState extends ConsumerState<OnDropModFolderDialog> {
                       },
                       child: Text(
                         'Cancel'.tr(),
-                        style: GoogleFonts.poppins(color: getAccentColor(ref)),
+                        style: GoogleFonts.inter(color: getAccentColor(ref)),
                       ),
                     ),
                     if (validFolders.isNotEmpty || validArchives.isNotEmpty)
@@ -1210,7 +1198,7 @@ class _OnDropFolderDialogState extends ConsumerState<OnDropModFolderDialog> {
                         },
                         child: Text(
                           'Confirm'.tr(),
-                          style: GoogleFonts.poppins(color: Colors.green),
+                          style: GoogleFonts.inter(color: Colors.green),
                         ),
                       ),
                   ]
@@ -1288,7 +1276,7 @@ class _CopyModDialogState extends ConsumerState<CopyModDialog> {
         contents.add(
           TextSpan(
             text: 'Copying mods...'.tr(),
-            style: GoogleFonts.poppins(color: Colors.white),
+            style: GoogleFonts.inter(color: Colors.white),
           ),
         );
       });
@@ -1321,7 +1309,7 @@ class _CopyModDialogState extends ConsumerState<CopyModDialog> {
           operationLogs.add(
             TextSpan(
               text: 'Folder copied'.tr(args: [p.basename(folder.path)]),
-              style: GoogleFonts.poppins(
+              style: GoogleFonts.inter(
                 color: Colors.green,
                 fontSize: 13,
                 fontWeight: FontWeight.w400,
@@ -1334,7 +1322,7 @@ class _CopyModDialogState extends ConsumerState<CopyModDialog> {
             TextSpan(
               text:
                   '${'Error! Cannot copy folder'.tr(args: [p.basename(folder.path)])}.\n${ConstantVar.defaultErrorInfo}\n\n',
-              style: GoogleFonts.poppins(color: Colors.red, fontSize: 14),
+              style: GoogleFonts.inter(color: Colors.red, fontSize: 14),
             ),
           );
         }
@@ -1343,7 +1331,7 @@ class _CopyModDialogState extends ConsumerState<CopyModDialog> {
           TextSpan(
             text:
                 '${'Error! Cannot copy folder'.tr(args: [p.basename(folder.path)])}.\n${ConstantVar.defaultErrorInfo}\n\n',
-            style: GoogleFonts.poppins(color: Colors.red, fontSize: 14),
+            style: GoogleFonts.inter(color: Colors.red, fontSize: 14),
           ),
         );
       }
@@ -1389,7 +1377,7 @@ class _CopyModDialogState extends ConsumerState<CopyModDialog> {
         operationLogs.add(
           TextSpan(
             text: 'Archive extracted'.tr(args: [p.basename(archive.path)]),
-            style: GoogleFonts.poppins(
+            style: GoogleFonts.inter(
               color: Colors.green,
               fontSize: 13,
               fontWeight: FontWeight.w400,
@@ -1404,7 +1392,7 @@ class _CopyModDialogState extends ConsumerState<CopyModDialog> {
               text: 'Archive wrong password'.tr(
                 args: [p.basename(archive.path)],
               ),
-              style: GoogleFonts.poppins(color: Colors.red, fontSize: 14),
+              style: GoogleFonts.inter(color: Colors.red, fontSize: 14),
             ),
           );
         } else if (e.toString().contains("Failed to extract")) {
@@ -1413,7 +1401,7 @@ class _CopyModDialogState extends ConsumerState<CopyModDialog> {
               text: 'Error! Archive not supported'.tr(
                 args: [p.basename(archive.path)],
               ),
-              style: GoogleFonts.poppins(color: Colors.red, fontSize: 14),
+              style: GoogleFonts.inter(color: Colors.red, fontSize: 14),
             ),
           );
         } else {
@@ -1421,7 +1409,7 @@ class _CopyModDialogState extends ConsumerState<CopyModDialog> {
             TextSpan(
               text:
                   '${'Error! Cannot extract mod archive'.tr(args: [p.basename(archive.path)])}.\n${ConstantVar.defaultErrorInfo}\n\n',
-              style: GoogleFonts.poppins(color: Colors.red, fontSize: 14),
+              style: GoogleFonts.inter(color: Colors.red, fontSize: 14),
             ),
           );
         }
@@ -1537,14 +1525,11 @@ class _CopyModDialogState extends ConsumerState<CopyModDialog> {
   Widget build(BuildContext context) {
     return Stack(
       children: [
-        MoveWindow(),
+        MoveWindow(onDoubleTap: () {}),
         AlertDialog(
           title: Text(
             'Copy mods'.tr(),
-            style: GoogleFonts.poppins(
-              fontWeight: FontWeight.w600,
-              fontSize: 18,
-            ),
+            style: GoogleFonts.inter(fontWeight: FontWeight.w600, fontSize: 18),
           ),
           content: ConstrainedBox(
             constraints: BoxConstraints(
@@ -1570,7 +1555,7 @@ class _CopyModDialogState extends ConsumerState<CopyModDialog> {
                           children: [
                             Text(
                               p.basename(e.key),
-                              style: GoogleFonts.poppins(
+                              style: GoogleFonts.inter(
                                 fontWeight: FontWeight.w400,
                                 color: Colors.grey,
                                 fontSize: 12,
@@ -1584,7 +1569,7 @@ class _CopyModDialogState extends ConsumerState<CopyModDialog> {
                                 isDense: true,
                                 disabledBorder: InputBorder.none,
                                 hintText: 'Archive password'.tr(),
-                                hintStyle: GoogleFonts.poppins(
+                                hintStyle: GoogleFonts.inter(
                                   fontWeight: FontWeight.w300,
                                   color: const Color.fromARGB(
                                     80,
@@ -1597,7 +1582,7 @@ class _CopyModDialogState extends ConsumerState<CopyModDialog> {
                               ),
                               maxLines: 1,
                               keyboardType: TextInputType.none,
-                              style: GoogleFonts.poppins(
+                              style: GoogleFonts.inter(
                                 fontWeight: FontWeight.w400,
                                 color: Colors.white,
                                 fontSize: 13,
@@ -1637,7 +1622,7 @@ class _CopyModDialogState extends ConsumerState<CopyModDialog> {
                       },
                       child: Text(
                         'Close'.tr(),
-                        style: GoogleFonts.poppins(color: getAccentColor(ref)),
+                        style: GoogleFonts.inter(color: getAccentColor(ref)),
                       ),
                     ),
                   ]
@@ -1649,7 +1634,7 @@ class _CopyModDialogState extends ConsumerState<CopyModDialog> {
                       },
                       child: Text(
                         'Confirm'.tr(),
-                        style: GoogleFonts.poppins(color: getAccentColor(ref)),
+                        style: GoogleFonts.inter(color: getAccentColor(ref)),
                       ),
                     ),
                   ]
@@ -1692,7 +1677,7 @@ class _UpdateModDialogState extends ConsumerState<UpdateModDialog> {
       contents.add(
         TextSpan(
           text: 'Validating Mods Path...'.tr(),
-          style: GoogleFonts.poppins(color: Colors.white),
+          style: GoogleFonts.inter(color: Colors.white),
         ),
       );
     });
@@ -1707,7 +1692,7 @@ class _UpdateModDialogState extends ConsumerState<UpdateModDialog> {
           contents = [
             TextSpan(
               text: "Mods path does not exist.".tr(),
-              style: GoogleFonts.poppins(color: Colors.red),
+              style: GoogleFonts.inter(color: Colors.red),
             ),
           ];
         });
@@ -1720,7 +1705,7 @@ class _UpdateModDialogState extends ConsumerState<UpdateModDialog> {
               text:
                   "Invalid Mods path. Make sure you're targeting the \"Mods\" folder."
                       .tr(),
-              style: GoogleFonts.poppins(color: Colors.red),
+              style: GoogleFonts.inter(color: Colors.red),
             ),
           ];
         });
@@ -1733,7 +1718,7 @@ class _UpdateModDialogState extends ConsumerState<UpdateModDialog> {
               text:
                   "Invalid Mods path. Cannot find d3dx.ini next to the \"Mods\" folder."
                       .tr(),
-              style: GoogleFonts.poppins(color: Colors.red),
+              style: GoogleFonts.inter(color: Colors.red),
             ),
           ];
         });
@@ -1746,7 +1731,7 @@ class _UpdateModDialogState extends ConsumerState<UpdateModDialog> {
               text:
                   "Invalid Mods path. Cannot find d3d11.dll next to the \"Mods\" folder."
                       .tr(),
-              style: GoogleFonts.poppins(color: Colors.red),
+              style: GoogleFonts.inter(color: Colors.red),
             ),
           ];
         });
@@ -1756,7 +1741,7 @@ class _UpdateModDialogState extends ConsumerState<UpdateModDialog> {
           contents = [
             TextSpan(
               text: "Modifying mods...".tr(),
-              style: GoogleFonts.poppins(color: Colors.white),
+              style: GoogleFonts.inter(color: Colors.white),
             ),
           ];
         });
@@ -1825,14 +1810,11 @@ class _UpdateModDialogState extends ConsumerState<UpdateModDialog> {
   Widget build(BuildContext context) {
     return Stack(
       children: [
-        MoveWindow(),
+        MoveWindow(onDoubleTap: () {}),
         AlertDialog(
           title: Text(
             'Manage mods'.tr(),
-            style: GoogleFonts.poppins(
-              fontWeight: FontWeight.w600,
-              fontSize: 18,
-            ),
+            style: GoogleFonts.inter(fontWeight: FontWeight.w600, fontSize: 18),
           ),
           content: ConstrainedBox(
             constraints: BoxConstraints(
@@ -1867,7 +1849,7 @@ class _UpdateModDialogState extends ConsumerState<UpdateModDialog> {
                           },
                           child: Text(
                             'Close & Reload'.tr(),
-                            style: GoogleFonts.poppins(
+                            style: GoogleFonts.inter(
                               color: getAccentColor(ref),
                             ),
                           ),
@@ -1881,7 +1863,7 @@ class _UpdateModDialogState extends ConsumerState<UpdateModDialog> {
                           },
                           child: Text(
                             'Close'.tr(),
-                            style: GoogleFonts.poppins(
+                            style: GoogleFonts.inter(
                               color: getAccentColor(ref),
                             ),
                           ),
@@ -1925,7 +1907,7 @@ class _RestoreModDialogState extends ConsumerState<RestoreModDialog> {
       contents.add(
         TextSpan(
           text: 'Restoring mods...'.tr(),
-          style: GoogleFonts.poppins(color: Colors.white),
+          style: GoogleFonts.inter(color: Colors.white),
         ),
       );
     });
@@ -1953,14 +1935,11 @@ class _RestoreModDialogState extends ConsumerState<RestoreModDialog> {
   Widget build(BuildContext context) {
     return Stack(
       children: [
-        MoveWindow(),
+        MoveWindow(onDoubleTap: () {}),
         AlertDialog(
           title: Text(
             'Restore mods'.tr(),
-            style: GoogleFonts.poppins(
-              fontWeight: FontWeight.w600,
-              fontSize: 18,
-            ),
+            style: GoogleFonts.inter(fontWeight: FontWeight.w600, fontSize: 18),
           ),
           content: ConstrainedBox(
             constraints: BoxConstraints(
@@ -1991,7 +1970,7 @@ class _RestoreModDialogState extends ConsumerState<RestoreModDialog> {
                       },
                       child: Text(
                         'Close'.tr(),
-                        style: GoogleFonts.poppins(color: getAccentColor(ref)),
+                        style: GoogleFonts.inter(color: getAccentColor(ref)),
                       ),
                     ),
                   ]
@@ -2028,7 +2007,7 @@ class _ExtractModCasualDialogState
       contents = [
         TextSpan(
           text: 'Extract this archive here?'.tr(),
-          style: GoogleFonts.poppins(
+          style: GoogleFonts.inter(
             color: Colors.white,
             fontSize: 13,
             fontWeight: FontWeight.w400,
@@ -2077,7 +2056,7 @@ class _ExtractModCasualDialogState
         contents.add(
           TextSpan(
             text: 'Extracting file...'.tr(),
-            style: GoogleFonts.poppins(color: Colors.white),
+            style: GoogleFonts.inter(color: Colors.white),
           ),
         );
       });
@@ -2123,7 +2102,7 @@ class _ExtractModCasualDialogState
       operationLogs.add(
         TextSpan(
           text: 'Archive extracted'.tr(args: [p.basename(widget.archivePath)]),
-          style: GoogleFonts.poppins(
+          style: GoogleFonts.inter(
             color: Colors.green,
             fontSize: 13,
             fontWeight: FontWeight.w400,
@@ -2137,7 +2116,7 @@ class _ExtractModCasualDialogState
             text: 'Archive wrong password'.tr(
               args: [p.basename(widget.archivePath)],
             ),
-            style: GoogleFonts.poppins(color: Colors.red, fontSize: 14),
+            style: GoogleFonts.inter(color: Colors.red, fontSize: 14),
           ),
         );
       } else if (e.toString().contains("Failed to extract")) {
@@ -2146,7 +2125,7 @@ class _ExtractModCasualDialogState
             text: 'Error! Archive not supported'.tr(
               args: [p.basename(widget.archivePath)],
             ),
-            style: GoogleFonts.poppins(color: Colors.red, fontSize: 14),
+            style: GoogleFonts.inter(color: Colors.red, fontSize: 14),
           ),
         );
       } else {
@@ -2154,7 +2133,7 @@ class _ExtractModCasualDialogState
           TextSpan(
             text:
                 '${'Error! Cannot extract mod archive'.tr(args: [p.basename(widget.archivePath)])}.\n${ConstantVar.defaultErrorInfo}\n\n',
-            style: GoogleFonts.poppins(color: Colors.red, fontSize: 14),
+            style: GoogleFonts.inter(color: Colors.red, fontSize: 14),
           ),
         );
       }
@@ -2196,14 +2175,11 @@ class _ExtractModCasualDialogState
   Widget build(BuildContext context) {
     return Stack(
       children: [
-        MoveWindow(),
+        MoveWindow(onDoubleTap: () {}),
         AlertDialog(
           title: Text(
             'Extract file'.tr(),
-            style: GoogleFonts.poppins(
-              fontWeight: FontWeight.w600,
-              fontSize: 18,
-            ),
+            style: GoogleFonts.inter(fontWeight: FontWeight.w600, fontSize: 18),
           ),
           content: ConstrainedBox(
             constraints: BoxConstraints(
@@ -2229,7 +2205,7 @@ class _ExtractModCasualDialogState
                           children: [
                             Text(
                               p.basename(e.key),
-                              style: GoogleFonts.poppins(
+                              style: GoogleFonts.inter(
                                 fontWeight: FontWeight.w400,
                                 color: Colors.grey,
                                 fontSize: 12,
@@ -2243,7 +2219,7 @@ class _ExtractModCasualDialogState
                                 isDense: true,
                                 disabledBorder: InputBorder.none,
                                 hintText: 'Archive password'.tr(),
-                                hintStyle: GoogleFonts.poppins(
+                                hintStyle: GoogleFonts.inter(
                                   fontWeight: FontWeight.w300,
                                   color: const Color.fromARGB(
                                     80,
@@ -2256,7 +2232,7 @@ class _ExtractModCasualDialogState
                               ),
                               maxLines: 1,
                               keyboardType: TextInputType.none,
-                              style: GoogleFonts.poppins(
+                              style: GoogleFonts.inter(
                                 fontWeight: FontWeight.w400,
                                 color: Colors.white,
                                 fontSize: 13,
@@ -2296,7 +2272,7 @@ class _ExtractModCasualDialogState
                       },
                       child: Text(
                         'Close'.tr(),
-                        style: GoogleFonts.poppins(color: getAccentColor(ref)),
+                        style: GoogleFonts.inter(color: getAccentColor(ref)),
                       ),
                     ),
                   ]
@@ -2310,7 +2286,7 @@ class _ExtractModCasualDialogState
                       },
                       child: Text(
                         'Close'.tr(),
-                        style: GoogleFonts.poppins(color: getAccentColor(ref)),
+                        style: GoogleFonts.inter(color: getAccentColor(ref)),
                       ),
                     ),
                     TextButton(
@@ -2319,7 +2295,7 @@ class _ExtractModCasualDialogState
                       },
                       child: Text(
                         'Confirm'.tr(),
-                        style: GoogleFonts.poppins(color: getAccentColor(ref)),
+                        style: GoogleFonts.inter(color: getAccentColor(ref)),
                       ),
                     ),
                   ]
@@ -2331,7 +2307,7 @@ class _ExtractModCasualDialogState
                       },
                       child: Text(
                         'Confirm'.tr(),
-                        style: GoogleFonts.poppins(color: getAccentColor(ref)),
+                        style: GoogleFonts.inter(color: getAccentColor(ref)),
                       ),
                     ),
                   ]
@@ -2375,7 +2351,7 @@ class _DuplicatedUtilitiesDialogState
         contents.add(
           TextSpan(
             text: '$path\n\n',
-            style: GoogleFonts.poppins(color: Colors.white),
+            style: GoogleFonts.inter(color: Colors.white),
           ),
         );
       }
@@ -2409,14 +2385,11 @@ class _DuplicatedUtilitiesDialogState
   Widget build(BuildContext context) {
     return Stack(
       children: [
-        MoveWindow(),
+        MoveWindow(onDoubleTap: () {}),
         AlertDialog(
           title: Text(
             'Details'.tr(),
-            style: GoogleFonts.poppins(
-              fontWeight: FontWeight.w600,
-              fontSize: 18,
-            ),
+            style: GoogleFonts.inter(fontWeight: FontWeight.w600, fontSize: 18),
           ),
           content: ConstrainedBox(
             constraints: BoxConstraints(
@@ -2445,7 +2418,7 @@ class _DuplicatedUtilitiesDialogState
               },
               child: Text(
                 'Disable all'.tr(),
-                style: GoogleFonts.poppins(color: getAccentColor(ref)),
+                style: GoogleFonts.inter(color: getAccentColor(ref)),
               ),
             ),
             TextButton(
@@ -2455,7 +2428,7 @@ class _DuplicatedUtilitiesDialogState
               },
               child: Text(
                 'Close'.tr(),
-                style: GoogleFonts.poppins(color: getAccentColor(ref)),
+                style: GoogleFonts.inter(color: getAccentColor(ref)),
               ),
             ),
           ],
@@ -2510,7 +2483,7 @@ class _RemoveModGroupDialogState extends ConsumerState<RemoveModGroupDialog> {
       contents = [
         TextSpan(
           text: "${widget.name}\n",
-          style: GoogleFonts.poppins(
+          style: GoogleFonts.inter(
             color: Colors.white,
             fontWeight: FontWeight.w600,
             fontSize: 14,
@@ -2523,7 +2496,7 @@ class _RemoveModGroupDialogState extends ConsumerState<RemoveModGroupDialog> {
                       .tr()
                   : "Removing mod will make the mod can be used again without mod manager."
                       .tr(),
-          style: GoogleFonts.poppins(
+          style: GoogleFonts.inter(
             color: const Color.fromARGB(255, 189, 170, 0),
             fontWeight: FontWeight.w600,
             fontSize: 14,
@@ -2533,7 +2506,7 @@ class _RemoveModGroupDialogState extends ConsumerState<RemoveModGroupDialog> {
           text: "Folder will be moved".tr(
             args: ["Mods/${ConstantVar.managedRemovedFolderName}"],
           ),
-          style: GoogleFonts.poppins(color: Colors.grey, fontSize: 14),
+          style: GoogleFonts.inter(color: Colors.grey, fontSize: 14),
         ),
       ];
     });
@@ -2546,7 +2519,7 @@ class _RemoveModGroupDialogState extends ConsumerState<RemoveModGroupDialog> {
       contents = [
         TextSpan(
           text: "Loading...".tr(),
-          style: GoogleFonts.poppins(color: Colors.white, fontSize: 14),
+          style: GoogleFonts.inter(color: Colors.white, fontSize: 14),
         ),
       ];
     });
@@ -2582,7 +2555,7 @@ class _RemoveModGroupDialogState extends ConsumerState<RemoveModGroupDialog> {
           text: "Folder moved to unmanaged".tr(
             args: ['Mods/${ConstantVar.managedRemovedFolderName}'],
           ),
-          style: GoogleFonts.poppins(color: Colors.green, fontSize: 14),
+          style: GoogleFonts.inter(color: Colors.green, fontSize: 14),
         ),
       );
 
@@ -2595,7 +2568,7 @@ class _RemoveModGroupDialogState extends ConsumerState<RemoveModGroupDialog> {
           TextSpan(
             text:
                 "${'Failed to move folder'.tr()}.\n${ConstantVar.defaultErrorInfo}",
-            style: GoogleFonts.poppins(color: Colors.red, fontSize: 14),
+            style: GoogleFonts.inter(color: Colors.red, fontSize: 14),
           ),
         ];
       });
@@ -2646,14 +2619,11 @@ class _RemoveModGroupDialogState extends ConsumerState<RemoveModGroupDialog> {
   Widget build(BuildContext context) {
     return Stack(
       children: [
-        MoveWindow(),
+        MoveWindow(onDoubleTap: () {}),
         AlertDialog(
           title: Text(
             widget.isGroup ? 'Remove group'.tr() : 'Remove mod'.tr(),
-            style: GoogleFonts.poppins(
-              fontWeight: FontWeight.w600,
-              fontSize: 18,
-            ),
+            style: GoogleFonts.inter(fontWeight: FontWeight.w600, fontSize: 18),
           ),
           content: ConstrainedBox(
             constraints: BoxConstraints(
@@ -2684,7 +2654,7 @@ class _RemoveModGroupDialogState extends ConsumerState<RemoveModGroupDialog> {
                       },
                       child: Text(
                         'Cancel'.tr(),
-                        style: GoogleFonts.poppins(color: getAccentColor(ref)),
+                        style: GoogleFonts.inter(color: getAccentColor(ref)),
                       ),
                     ),
                     TextButton(
@@ -2693,7 +2663,7 @@ class _RemoveModGroupDialogState extends ConsumerState<RemoveModGroupDialog> {
                       },
                       child: Text(
                         'Confirm'.tr(),
-                        style: GoogleFonts.poppins(color: Colors.red),
+                        style: GoogleFonts.inter(color: Colors.red),
                       ),
                     ),
                   ]
@@ -2709,7 +2679,7 @@ class _RemoveModGroupDialogState extends ConsumerState<RemoveModGroupDialog> {
                       },
                       child: Text(
                         'Confirm'.tr(),
-                        style: GoogleFonts.poppins(color: getAccentColor(ref)),
+                        style: GoogleFonts.inter(color: getAccentColor(ref)),
                       ),
                     ),
                   ],
@@ -2752,14 +2722,11 @@ class _EditModLinkDialogState extends ConsumerState<EditModLinkDialog> {
   Widget build(BuildContext context) {
     return Stack(
       children: [
-        MoveWindow(),
+        MoveWindow(onDoubleTap: () {}),
         AlertDialog(
           title: Text(
             'Mod link'.tr(),
-            style: GoogleFonts.poppins(
-              fontWeight: FontWeight.w600,
-              fontSize: 18,
-            ),
+            style: GoogleFonts.inter(fontWeight: FontWeight.w600, fontSize: 18),
           ),
           content: TextField(
             controller: textController,
@@ -2767,7 +2734,7 @@ class _EditModLinkDialogState extends ConsumerState<EditModLinkDialog> {
               isDense: true,
               disabledBorder: InputBorder.none,
               hintText: 'https://modlink.example',
-              hintStyle: GoogleFonts.poppins(
+              hintStyle: GoogleFonts.inter(
                 fontWeight: FontWeight.w400,
                 color: const Color.fromARGB(30, 255, 255, 255),
                 fontSize: 14,
@@ -2775,7 +2742,7 @@ class _EditModLinkDialogState extends ConsumerState<EditModLinkDialog> {
             ),
             maxLines: null,
             keyboardType: TextInputType.none,
-            style: GoogleFonts.poppins(
+            style: GoogleFonts.inter(
               fontWeight: FontWeight.w400,
               color: Colors.white,
               fontSize: 13,
@@ -2794,7 +2761,7 @@ class _EditModLinkDialogState extends ConsumerState<EditModLinkDialog> {
               },
               child: Text(
                 'Cancel'.tr(),
-                style: GoogleFonts.poppins(color: getAccentColor(ref)),
+                style: GoogleFonts.inter(color: getAccentColor(ref)),
               ),
             ),
             TextButton(
@@ -2804,7 +2771,7 @@ class _EditModLinkDialogState extends ConsumerState<EditModLinkDialog> {
               },
               child: Text(
                 'Confirm'.tr(),
-                style: GoogleFonts.poppins(color: getAccentColor(ref)),
+                style: GoogleFonts.inter(color: getAccentColor(ref)),
               ),
             ),
           ],
@@ -2848,7 +2815,7 @@ class _SaveModCustomizationsDialogState
       contents = [
         TextSpan(
           text: 'Save mod customizations?'.tr(),
-          style: GoogleFonts.poppins(
+          style: GoogleFonts.inter(
             color: Colors.grey,
             fontWeight: FontWeight.w400,
             fontSize: 14,
@@ -2858,7 +2825,7 @@ class _SaveModCustomizationsDialogState
           text:
               "It is recommended to reload the mods with F10 first and wait until the process is complete"
                   .tr(),
-          style: GoogleFonts.poppins(
+          style: GoogleFonts.inter(
             color: const Color.fromARGB(255, 189, 170, 0),
             fontWeight: FontWeight.bold,
             fontSize: 14,
@@ -2901,7 +2868,7 @@ class _SaveModCustomizationsDialogState
       spans.add(
         TextSpan(
           text: parts[i],
-          style: GoogleFonts.poppins(
+          style: GoogleFonts.inter(
             color: isNonAscii ? Colors.red : Colors.grey,
             fontWeight: FontWeight.w400,
             fontSize: 13,
@@ -2922,7 +2889,7 @@ class _SaveModCustomizationsDialogState
       contents = [
         TextSpan(
           text: "Loading...".tr(),
-          style: GoogleFonts.poppins(color: Colors.white, fontSize: 14),
+          style: GoogleFonts.inter(color: Colors.white, fontSize: 14),
         ),
       ];
     });
@@ -2938,7 +2905,7 @@ class _SaveModCustomizationsDialogState
         contents = [
           TextSpan(
             text: "File d3dx_user.ini does not exist".tr(),
-            style: GoogleFonts.poppins(color: Colors.red),
+            style: GoogleFonts.inter(color: Colors.red),
           ),
         ];
       });
@@ -2950,7 +2917,7 @@ class _SaveModCustomizationsDialogState
             text:
                 "Only mods inside the _MANAGED_ folder can have their customizations saved. Try pressing \"Update Mod Data\" first to create the folder."
                     .tr(),
-            style: GoogleFonts.poppins(color: Colors.red),
+            style: GoogleFonts.inter(color: Colors.red),
           ),
         ];
       });
@@ -3102,7 +3069,7 @@ class _SaveModCustomizationsDialogState
           TextSpan(
             text:
                 "Current mod customizations have been set as the default.".tr(),
-            style: GoogleFonts.poppins(
+            style: GoogleFonts.inter(
               color: Colors.green,
               fontSize: 14,
               fontWeight: FontWeight.w600,
@@ -3112,7 +3079,7 @@ class _SaveModCustomizationsDialogState
           if (!malformedD3dxUserFile)
             TextSpan(
               text: "If mod customizations are still not saved".tr(),
-              style: GoogleFonts.poppins(
+              style: GoogleFonts.inter(
                 color: Colors.grey,
                 fontWeight: FontWeight.w400,
                 fontSize: 13,
@@ -3124,7 +3091,7 @@ class _SaveModCustomizationsDialogState
               text:
                   "Some malformed entries were detected in the d3dx_user.ini file"
                       .tr(),
-              style: GoogleFonts.poppins(
+              style: GoogleFonts.inter(
                 color: const Color.fromARGB(255, 189, 170, 0),
                 fontWeight: FontWeight.w400,
                 fontSize: 14,
@@ -3136,7 +3103,7 @@ class _SaveModCustomizationsDialogState
               text:
                   "Update to a newer XXMI DLL or rename the following files/folders"
                       .tr(),
-              style: GoogleFonts.poppins(
+              style: GoogleFonts.inter(
                 color: Colors.white,
                 fontWeight: FontWeight.w400,
                 fontSize: 14,
@@ -3323,14 +3290,11 @@ class _SaveModCustomizationsDialogState
   Widget build(BuildContext context) {
     return Stack(
       children: [
-        MoveWindow(),
+        MoveWindow(onDoubleTap: () {}),
         AlertDialog(
           title: Text(
             "Save Mod Customizations".tr(),
-            style: GoogleFonts.poppins(
-              fontWeight: FontWeight.w600,
-              fontSize: 18,
-            ),
+            style: GoogleFonts.inter(fontWeight: FontWeight.w600, fontSize: 18),
           ),
           content: ConstrainedBox(
             constraints: BoxConstraints(
@@ -3361,7 +3325,7 @@ class _SaveModCustomizationsDialogState
                       },
                       child: Text(
                         'Close'.tr(),
-                        style: GoogleFonts.poppins(color: getAccentColor(ref)),
+                        style: GoogleFonts.inter(color: getAccentColor(ref)),
                       ),
                     ),
                   ]
@@ -3373,7 +3337,7 @@ class _SaveModCustomizationsDialogState
                       },
                       child: Text(
                         'Reload (F10)'.tr(),
-                        style: GoogleFonts.poppins(color: getAccentColor(ref)),
+                        style: GoogleFonts.inter(color: getAccentColor(ref)),
                       ),
                     ),
                     TextButton(
@@ -3384,7 +3348,7 @@ class _SaveModCustomizationsDialogState
                       },
                       child: Text(
                         'Cancel'.tr(),
-                        style: GoogleFonts.poppins(color: getAccentColor(ref)),
+                        style: GoogleFonts.inter(color: getAccentColor(ref)),
                       ),
                     ),
                     TextButton(
@@ -3393,7 +3357,7 @@ class _SaveModCustomizationsDialogState
                       },
                       child: Text(
                         'Confirm'.tr(),
-                        style: GoogleFonts.poppins(color: getAccentColor(ref)),
+                        style: GoogleFonts.inter(color: getAccentColor(ref)),
                       ),
                     ),
                   ]
@@ -3471,27 +3435,27 @@ class _BatchDisableOrEnableModsDialogState
 
     _rebuildFlatItems();
 
-    _groupTitleStyle = GoogleFonts.poppins(
+    _groupTitleStyle = GoogleFonts.inter(
       color: Colors.white,
       fontSize: 14,
       fontWeight: FontWeight.w600,
     );
-    _groupPathStyle = GoogleFonts.poppins(
+    _groupPathStyle = GoogleFonts.inter(
       color: Colors.grey,
       fontSize: 12,
       fontWeight: FontWeight.w400,
     );
-    _modNameStyle = GoogleFonts.poppins(
+    _modNameStyle = GoogleFonts.inter(
       color: const Color.fromARGB(230, 255, 255, 255),
       fontSize: 13,
       fontWeight: FontWeight.w400,
     );
-    _modPathStyle = GoogleFonts.poppins(
+    _modPathStyle = GoogleFonts.inter(
       color: Colors.grey,
       fontSize: 12,
       fontWeight: FontWeight.w400,
     );
-    _infoStyle = GoogleFonts.poppins(
+    _infoStyle = GoogleFonts.inter(
       color: Colors.grey,
       fontSize: 13,
       fontWeight: FontWeight.w400,
@@ -3559,7 +3523,7 @@ class _BatchDisableOrEnableModsDialogState
       contents = [
         TextSpan(
           text: "Enabling/disabling mods...".tr(),
-          style: GoogleFonts.poppins(color: Colors.white, fontSize: 14),
+          style: GoogleFonts.inter(color: Colors.white, fontSize: 14),
         ),
       ];
     });
@@ -3593,7 +3557,7 @@ class _BatchDisableOrEnableModsDialogState
       failSpans.add(
         TextSpan(
           text: "$groupName - ${item.$2.modName}\n${item.$2.modPath}\n\n",
-          style: GoogleFonts.poppins(
+          style: GoogleFonts.inter(
             color: Colors.white,
             fontSize: 14,
             fontWeight: FontWeight.w400,
@@ -3609,7 +3573,7 @@ class _BatchDisableOrEnableModsDialogState
               ? [
                 TextSpan(
                   text: "Managed mods have been disabled/enabled".tr(),
-                  style: GoogleFonts.poppins(
+                  style: GoogleFonts.inter(
                     color: Colors.white,
                     fontSize: 14,
                     fontWeight: FontWeight.w400,
@@ -3622,7 +3586,7 @@ class _BatchDisableOrEnableModsDialogState
                   text:
                       "Some mods can't be enabled/disabled, please rename these mods manually with File Explorer."
                           .tr(),
-                  style: GoogleFonts.poppins(
+                  style: GoogleFonts.inter(
                     color: const Color.fromARGB(255, 189, 170, 0),
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
@@ -3744,14 +3708,11 @@ class _BatchDisableOrEnableModsDialogState
 
     return Stack(
       children: [
-        MoveWindow(),
+        MoveWindow(onDoubleTap: () {}),
         AlertDialog(
           title: Text(
             "Enable/disable mods".tr(),
-            style: GoogleFonts.poppins(
-              fontWeight: FontWeight.w600,
-              fontSize: 18,
-            ),
+            style: GoogleFonts.inter(fontWeight: FontWeight.w600, fontSize: 18),
           ),
           content: ConstrainedBox(
             constraints: BoxConstraints(
@@ -3844,14 +3805,14 @@ class _BatchDisableOrEnableModsDialogState
                       onPressed: () => _setAll(true),
                       child: Text(
                         'Enable all mods'.tr(),
-                        style: GoogleFonts.poppins(color: getAccentColor(ref)),
+                        style: GoogleFonts.inter(color: getAccentColor(ref)),
                       ),
                     ),
                     TextButton(
                       onPressed: () => _setAll(false),
                       child: Text(
                         'Disable all mods'.tr(),
-                        style: GoogleFonts.poppins(color: getAccentColor(ref)),
+                        style: GoogleFonts.inter(color: getAccentColor(ref)),
                       ),
                     ),
                     TextButton(
@@ -3862,14 +3823,14 @@ class _BatchDisableOrEnableModsDialogState
                       },
                       child: Text(
                         'Cancel'.tr(),
-                        style: GoogleFonts.poppins(color: getAccentColor(ref)),
+                        style: GoogleFonts.inter(color: getAccentColor(ref)),
                       ),
                     ),
                     TextButton(
                       onPressed: batchDisableEnableMods,
                       child: Text(
                         'Confirm'.tr(),
-                        style: GoogleFonts.poppins(color: getAccentColor(ref)),
+                        style: GoogleFonts.inter(color: getAccentColor(ref)),
                       ),
                     ),
                   ]
@@ -3892,7 +3853,7 @@ class _BatchDisableOrEnableModsDialogState
                       },
                       child: Text(
                         'Update Mod Data'.tr(),
-                        style: GoogleFonts.poppins(color: getAccentColor(ref)),
+                        style: GoogleFonts.inter(color: getAccentColor(ref)),
                       ),
                     ),
                   ],
@@ -3943,7 +3904,7 @@ class _ChangeNamespaceDialogState extends ConsumerState<ChangeNamespaceDialog> {
       contents = [
         TextSpan(
           text: 'Loading mods'.tr(),
-          style: GoogleFonts.poppins(
+          style: GoogleFonts.inter(
             color: const Color.fromARGB(255, 255, 255, 255),
             fontWeight: FontWeight.w400,
             fontSize: 14,
@@ -3986,7 +3947,7 @@ class _ChangeNamespaceDialogState extends ConsumerState<ChangeNamespaceDialog> {
         TextSpan(
           text:
               "Change the namespace if it's duplicated with another mod.".tr(),
-          style: GoogleFonts.poppins(
+          style: GoogleFonts.inter(
             color: const Color.fromARGB(255, 189, 170, 0),
             fontWeight: FontWeight.bold,
             fontSize: 14,
@@ -3996,7 +3957,7 @@ class _ChangeNamespaceDialogState extends ConsumerState<ChangeNamespaceDialog> {
           text:
               'To avoid duplication, it should be unique and easy to read, not generic or too long.'
                   .tr(),
-          style: GoogleFonts.poppins(
+          style: GoogleFonts.inter(
             color: const Color.fromARGB(255, 255, 255, 255),
             fontWeight: FontWeight.w400,
             fontSize: 14,
@@ -4053,7 +4014,7 @@ class _ChangeNamespaceDialogState extends ConsumerState<ChangeNamespaceDialog> {
           ...contents,
           TextSpan(
             text: "Can't save empty values.".tr(),
-            style: GoogleFonts.poppins(
+            style: GoogleFonts.inter(
               color: const Color.fromARGB(255, 189, 170, 0),
               fontWeight: FontWeight.bold,
               fontSize: 14,
@@ -4084,7 +4045,7 @@ class _ChangeNamespaceDialogState extends ConsumerState<ChangeNamespaceDialog> {
           ...contents,
           TextSpan(
             text: "Can't save duplicated values.".tr(),
-            style: GoogleFonts.poppins(
+            style: GoogleFonts.inter(
               color: const Color.fromARGB(255, 189, 170, 0),
               fontWeight: FontWeight.bold,
               fontSize: 14,
@@ -4119,7 +4080,7 @@ class _ChangeNamespaceDialogState extends ConsumerState<ChangeNamespaceDialog> {
                 text:
                     "Namespace is already used by another slot in this mod."
                         .tr(),
-                style: GoogleFonts.poppins(
+                style: GoogleFonts.inter(
                   color: const Color.fromARGB(255, 189, 170, 0),
                   fontWeight: FontWeight.bold,
                   fontSize: 14,
@@ -4162,7 +4123,7 @@ class _ChangeNamespaceDialogState extends ConsumerState<ChangeNamespaceDialog> {
                     _namespaceChanged
                         ? 'Namespace modified.'.tr()
                         : 'Nothing changed.'.tr(),
-                style: GoogleFonts.poppins(
+                style: GoogleFonts.inter(
                   color: const Color.fromARGB(255, 255, 255, 255),
                   fontWeight: FontWeight.w400,
                   fontSize: 14,
@@ -4171,7 +4132,7 @@ class _ChangeNamespaceDialogState extends ConsumerState<ChangeNamespaceDialog> {
               : TextSpan(
                 text:
                     '${'Failed to modify namespaces.'.tr()}\n\n${ConstantVar.defaultErrorInfo}',
-                style: GoogleFonts.poppins(
+                style: GoogleFonts.inter(
                   color: const Color.fromARGB(255, 189, 170, 0),
                   fontWeight: FontWeight.w400,
                   fontSize: 14,
@@ -4186,14 +4147,11 @@ class _ChangeNamespaceDialogState extends ConsumerState<ChangeNamespaceDialog> {
   Widget build(BuildContext context) {
     return Stack(
       children: [
-        MoveWindow(),
+        MoveWindow(onDoubleTap: () {}),
         AlertDialog(
           title: Text(
             "Change namespace".tr(),
-            style: GoogleFonts.poppins(
-              fontWeight: FontWeight.w600,
-              fontSize: 18,
-            ),
+            style: GoogleFonts.inter(fontWeight: FontWeight.w600, fontSize: 18),
           ),
           content: ConstrainedBox(
             constraints: BoxConstraints(
@@ -4216,7 +4174,7 @@ class _ChangeNamespaceDialogState extends ConsumerState<ChangeNamespaceDialog> {
                     if (namespacesMap.isEmpty && !_isLoading)
                       Text(
                         'No namespaces found.'.tr(),
-                        style: GoogleFonts.poppins(
+                        style: GoogleFonts.inter(
                           color: Colors.green,
                           fontSize: 14,
                         ),
@@ -4229,7 +4187,7 @@ class _ChangeNamespaceDialogState extends ConsumerState<ChangeNamespaceDialog> {
                           decoration: InputDecoration(
                             disabledBorder: InputBorder.none,
                             hintText: 'A-Z a-z 0-9 _ \\',
-                            hintStyle: GoogleFonts.poppins(
+                            hintStyle: GoogleFonts.inter(
                               fontWeight: FontWeight.w400,
                               color: const Color.fromARGB(71, 255, 255, 255),
                               fontSize: 14,
@@ -4237,7 +4195,7 @@ class _ChangeNamespaceDialogState extends ConsumerState<ChangeNamespaceDialog> {
                           ),
                           maxLines: null,
                           keyboardType: TextInputType.none,
-                          style: GoogleFonts.poppins(
+                          style: GoogleFonts.inter(
                             fontWeight: FontWeight.w400,
                             color: Colors.white,
                             fontSize: 13,
@@ -4268,7 +4226,7 @@ class _ChangeNamespaceDialogState extends ConsumerState<ChangeNamespaceDialog> {
                       },
                       child: Text(
                         'Cancel'.tr(),
-                        style: GoogleFonts.poppins(color: getAccentColor(ref)),
+                        style: GoogleFonts.inter(color: getAccentColor(ref)),
                       ),
                     ),
                     if (namespacesMap.isNotEmpty)
@@ -4278,9 +4236,7 @@ class _ChangeNamespaceDialogState extends ConsumerState<ChangeNamespaceDialog> {
                         },
                         child: Text(
                           'Confirm'.tr(),
-                          style: GoogleFonts.poppins(
-                            color: getAccentColor(ref),
-                          ),
+                          style: GoogleFonts.inter(color: getAccentColor(ref)),
                         ),
                       ),
                   ]
@@ -4300,7 +4256,7 @@ class _ChangeNamespaceDialogState extends ConsumerState<ChangeNamespaceDialog> {
                         _namespaceChanged
                             ? 'Close & Reload'.tr()
                             : 'Close'.tr(),
-                        style: GoogleFonts.poppins(color: getAccentColor(ref)),
+                        style: GoogleFonts.inter(color: getAccentColor(ref)),
                       ),
                     ),
                   ],
