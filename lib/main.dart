@@ -612,6 +612,8 @@ class _MainViewState extends ConsumerState<MainView>
   List<Widget> _views = [TabKeybinds(), TabModsLoading(), TabSettings()];
 
   StreamSubscription? gamepadSubscription;
+  StreamSubscription? gamepadConnectionSubscription;
+
   final Set<GamepadButton> heldButtons = {};
 
   void setupGamepadWindowShortcut() {
@@ -638,6 +640,12 @@ class _MainViewState extends ConsumerState<MainView>
     /// LINUX USE GAMEPADS PACKAGE, WORKS EVEN ON BACKGROUND ON LINUX ONLY
     /// This package also used on app navigation system
     else if (Platform.isLinux) {
+      gamepadConnectionSubscription = Gamepads.onConnected.listen((pad) {
+        fixGamepadMapping();
+        Gamepads.normalizer?.removeDevice(pad.gamepadId);
+        heldButtons.clear();
+      });
+
       gamepadSubscription = Gamepads.normalizedEvents.listen((event) {
         final button = event.button;
         if (button == null) return; // Stick movement, not a button
@@ -865,6 +873,7 @@ class _MainViewState extends ConsumerState<MainView>
     await hotKeyManager.unregisterAll();
     _tabController.dispose();
     await gamepadSubscription?.cancel();
+    await gamepadConnectionSubscription?.cancel();
     super.dispose();
   }
 

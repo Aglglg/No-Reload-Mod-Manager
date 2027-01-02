@@ -28,8 +28,6 @@ import 'package:window_manager/window_manager.dart';
 
 /// TODO:
 /// Translation & better wordings
-/// Test gamepad nav on Linux,
-/// the app gamepadnav works even if unfocused?(y/N) the gamepad window shortcut works when unfocused?(Y/n)
 /// Pressing back button nav should not cancel out the existing important dialog window
 /// put PopScope(canPop: false) on every showDialog
 /// Maybe better styling for alert dialog, sync with overall scale
