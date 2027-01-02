@@ -11,6 +11,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:no_reload_mod_manager/linux_wine_helper/linux_wine_helper_client.dart';
 import 'package:no_reload_mod_manager/main.dart';
+import 'package:no_reload_mod_manager/navigation/nav_dialog.dart';
 import 'package:no_reload_mod_manager/navigation/nav_item.dart';
 import 'package:no_reload_mod_manager/navigation/nav_slider.dart';
 import 'package:no_reload_mod_manager/utils/constant_var.dart';
@@ -29,8 +30,9 @@ import 'package:window_manager/window_manager.dart';
 /// TODO:
 /// Translation & better wordings
 /// Pressing back button nav should not cancel out the existing important dialog window
-/// put PopScope(canPop: false) on every showDialog
 /// Maybe better styling for alert dialog, sync with overall scale
+/// Some things like "ref." failed when the page is already removed/switched to another page/disposed, but the processing hasn't finished yet
+/// works fine on old settings_tab because that one never actually removed/disposed when switching to another tab
 class SettingsPage extends ConsumerStatefulWidget {
   const SettingsPage({super.key});
 
@@ -98,9 +100,9 @@ class _SettingsPageState extends ConsumerState<SettingsPage>
             alignment: Alignment.bottomCenter,
             child: Text(
               appVersion,
-              style: GoogleFonts.inter(
+              style: GoogleFonts.outfit(
                 color: const Color.fromARGB(175, 255, 255, 255),
-                fontSize: 9 * sss,
+                fontSize: 10 * sss,
                 fontWeight: FontWeight.w400,
               ),
             ),
@@ -133,10 +135,10 @@ class _SettingsPageState extends ConsumerState<SettingsPage>
                         child: Padding(
                           padding: EdgeInsets.only(left: 5 * sss),
                           child: Text(
-                            "Setup",
-                            style: GoogleFonts.inter(
+                            "Setup".tr(),
+                            style: GoogleFonts.outfit(
                               color: Colors.white,
-                              fontSize: 14 * sss,
+                              fontSize: 15 * sss,
                               fontWeight: FontWeight.w600,
                             ),
                           ),
@@ -154,14 +156,14 @@ class _SettingsPageState extends ConsumerState<SettingsPage>
                       ),
                     ],
                   ),
-                  SizedBox(height: 17 * sss),
+                  SizedBox(height: 16 * sss),
                   enter(
                     child: StylizedTextField(
                       ref: ref,
                       sss: sss,
                       controller: _modsFolderFieldController,
-                      labelText: "Mods Folder",
-                      tooltipMessage: 'Select your "Mods" folder.',
+                      labelText: "Mods Folder".tr(),
+                      tooltipMessage: 'Select your "Mods" folder.'.tr(),
                       hintText: _getModsPathHintText(),
                       errorText: _modsFolderFieldErrorText,
                       suffixIcon: Icons.folder_outlined,
@@ -183,27 +185,43 @@ class _SettingsPageState extends ConsumerState<SettingsPage>
                       ref: ref,
                       sss: sss,
                       controller: _targetProcessFieldController,
-                      labelText: "Target Process",
+                      labelText: "Game Process".tr(),
                       tooltipMessage:
-                          "Will only be used so that Alt+W will immediately open the window for the correct game, instead of asking you first.",
+                          Platform.isLinux
+                              ? "Also used to connect to the game.".tr(
+                                namedArgs: {
+                                  "shortcut":
+                                      ref.watch(hotkeyKeyboardProvider).label,
+                                },
+                              )
+                              : "Lets {shortcut} show the right game's mods without asking."
+                                  .tr(
+                                    namedArgs: {
+                                      "shortcut":
+                                          ref
+                                              .watch(hotkeyKeyboardProvider)
+                                              .label,
+                                    },
+                                  ),
                       hintText: _getTargetProcessHintText(),
                     ),
                   ),
                   SizedBox(height: 15 * sss),
                   enter(
                     child: StylizedElevatedButton(
-                      title: "Manage Mods".tr(),
+                      title: "Prepare Mods".tr(),
                       onPressed: _onManageModsClicked,
                       tooltipMessage:
-                          "Do this after you add, remove, and edit mods. Will modify mods so it can be switched without reload.",
+                          "Use after adding, removing or editing mods. Changes their files so you can switch without reloading."
+                              .tr(),
                       sss: sss,
                       ref: ref,
                     ),
                   ),
-                  SizedBox(height: 17 * sss),
+                  SizedBox(height: 20 * sss),
 
                   /// LINUX ///
-                  if (Platform.isLinux) ...[
+                  if (Platform.isWindows) ...[
                     Row(
                       children: [
                         enter(
@@ -211,9 +229,9 @@ class _SettingsPageState extends ConsumerState<SettingsPage>
                             padding: EdgeInsets.only(left: 5 * sss),
                             child: Text(
                               "Linux",
-                              style: GoogleFonts.inter(
+                              style: GoogleFonts.outfit(
                                 color: Colors.white,
-                                fontSize: 14 * sss,
+                                fontSize: 15 * sss,
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
@@ -231,10 +249,13 @@ class _SettingsPageState extends ConsumerState<SettingsPage>
                         ),
                       ],
                     ),
-                    SizedBox(height: 13 * sss),
+                    SizedBox(height: 16 * sss),
                     enter(
                       child: StylizedElevatedButton(
-                        title: 'Connect to Wine Helper'.tr(),
+                        title: 'Connect to Game'.tr(),
+                        tooltipMessage:
+                            "The mod manager won't work properly until you connect to the game."
+                                .tr(),
                         onPressed:
                             _helperState == WineHelperState.connecting
                                 ? null
@@ -249,7 +270,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage>
                         padding: EdgeInsets.only(left: 25 * sss),
                         child: Text(
                           _wineHelperStatusText(),
-                          style: GoogleFonts.inter(
+                          style: GoogleFonts.outfit(
                             color: _wineHelperStatusColor(),
                             fontSize: 11 * sss,
                             fontWeight: FontWeight.w500,
@@ -260,13 +281,18 @@ class _SettingsPageState extends ConsumerState<SettingsPage>
                     SizedBox(height: 15 * sss),
                     enter(
                       child: StylizedLabeledBox(
-                        title: "Note",
+                        title: "Note".tr(),
                         sss: sss,
                         child: enter(
                           child: Text(
-                            "If the hotkey (Alt+W by default) does nothing in-game"
-                                .tr(),
-                            style: GoogleFonts.inter(
+                            "If {shortcut} does nothing in-game, make sure the game itself isn't in Fullscreen. For details, see your desktop's docs (KDE Plasma, GNOME, etc.)."
+                                .tr(
+                                  namedArgs: {
+                                    "shortcut":
+                                        ref.watch(hotkeyKeyboardProvider).label,
+                                  },
+                                ),
+                            style: GoogleFonts.outfit(
                               color: const Color.fromARGB(175, 255, 255, 255),
                               fontSize: 11 * sss,
                               fontWeight: FontWeight.w400,
@@ -275,7 +301,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage>
                         ),
                       ),
                     ),
-                    SizedBox(height: 17 * sss),
+                    SizedBox(height: 20 * sss),
                   ],
 
                   /// EXTRA TOOLS ///
@@ -286,9 +312,9 @@ class _SettingsPageState extends ConsumerState<SettingsPage>
                           padding: EdgeInsets.only(left: 5 * sss),
                           child: Text(
                             "Extra Tools",
-                            style: GoogleFonts.inter(
+                            style: GoogleFonts.outfit(
                               color: Colors.white,
-                              fontSize: 14 * sss,
+                              fontSize: 15 * sss,
                               fontWeight: FontWeight.w600,
                             ),
                           ),
@@ -306,7 +332,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage>
                       ),
                     ],
                   ),
-                  SizedBox(height: 13 * sss),
+                  SizedBox(height: 16 * sss),
                   enter(
                     child: StylizedElevatedButton(
                       title: "Save Mod Customizations".tr(),
@@ -335,7 +361,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage>
                                     additionalContent: TextSpan(
                                       text:
                                           "\n${'Restoring mods will remove mod manager\'s specific lines, so that it can be used again without mod manager.'.tr()}",
-                                      style: GoogleFonts.inter(
+                                      style: GoogleFonts.outfit(
                                         color: const Color.fromARGB(
                                           255,
                                           189,
@@ -368,7 +394,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage>
                                         'Drop mod folders here to remove mod manager lines from ini files. Your own edits stay.\nDo this before uninstalling or sharing your mods.'
                                             .tr(),
                                         textAlign: TextAlign.center,
-                                        style: GoogleFonts.inter(
+                                        style: GoogleFonts.outfit(
                                           color: const Color.fromARGB(
                                             175,
                                             255,
@@ -398,7 +424,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage>
                       ),
                     ],
                   ),
-                  SizedBox(height: 17 * sss),
+                  SizedBox(height: 20 * sss),
 
                   /// SHORTCUTS ///
                   Row(
@@ -408,9 +434,9 @@ class _SettingsPageState extends ConsumerState<SettingsPage>
                           padding: EdgeInsets.only(left: 5 * sss),
                           child: Text(
                             "Window Shortcuts",
-                            style: GoogleFonts.inter(
+                            style: GoogleFonts.outfit(
                               color: Colors.white,
-                              fontSize: 14 * sss,
+                              fontSize: 15 * sss,
                               fontWeight: FontWeight.w600,
                             ),
                           ),
@@ -428,7 +454,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage>
                       ),
                     ],
                   ),
-                  SizedBox(height: 13 * sss),
+                  SizedBox(height: 16 * sss),
                   Row(
                     children: [
                       Expanded(
@@ -482,7 +508,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage>
                       ),
                     ],
                   ),
-                  SizedBox(height: 17 * sss),
+                  SizedBox(height: 20 * sss),
 
                   /// APPEARANCE ///
                   Row(
@@ -492,9 +518,9 @@ class _SettingsPageState extends ConsumerState<SettingsPage>
                           padding: EdgeInsets.only(left: 5 * sss),
                           child: Text(
                             "Appearance",
-                            style: GoogleFonts.inter(
+                            style: GoogleFonts.outfit(
                               color: Colors.white,
-                              fontSize: 14 * sss,
+                              fontSize: 15 * sss,
                               fontWeight: FontWeight.w600,
                             ),
                           ),
@@ -512,13 +538,13 @@ class _SettingsPageState extends ConsumerState<SettingsPage>
                       ),
                     ],
                   ),
-                  SizedBox(height: 13 * sss),
+                  SizedBox(height: 16 * sss),
                   enter(
                     child: Padding(
                       padding: EdgeInsets.only(left: 25 * sss),
                       child: Text(
                         'Overall Scale'.tr(),
-                        style: GoogleFonts.inter(
+                        style: GoogleFonts.outfit(
                           color: const Color.fromARGB(175, 255, 255, 255),
                           fontSize: 11 * sss,
                           fontWeight: FontWeight.w500,
@@ -575,9 +601,9 @@ class _SettingsPageState extends ConsumerState<SettingsPage>
                           padding: EdgeInsets.only(left: 9 * sss),
                           child: Text(
                             "Ctrl+-",
-                            style: GoogleFonts.inter(
+                            style: GoogleFonts.outfit(
                               color: const Color.fromARGB(175, 255, 255, 255),
-                              fontSize: 9 * sss,
+                              fontSize: 10 * sss,
                               fontWeight: FontWeight.w400,
                             ),
                           ),
@@ -587,9 +613,9 @@ class _SettingsPageState extends ConsumerState<SettingsPage>
                           padding: EdgeInsets.only(right: 9 * sss),
                           child: Text(
                             "Ctrl+=",
-                            style: GoogleFonts.inter(
+                            style: GoogleFonts.outfit(
                               color: const Color.fromARGB(175, 255, 255, 255),
-                              fontSize: 9 * sss,
+                              fontSize: 10 * sss,
                               fontWeight: FontWeight.w400,
                             ),
                           ),
@@ -603,7 +629,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage>
                       padding: EdgeInsets.only(left: 25),
                       child: Text(
                         'Background Transparency'.tr(),
-                        style: GoogleFonts.inter(
+                        style: GoogleFonts.outfit(
                           color: const Color.fromARGB(175, 255, 255, 255),
                           fontSize: 11 * sss,
                           fontWeight: FontWeight.w500,
@@ -648,9 +674,9 @@ class _SettingsPageState extends ConsumerState<SettingsPage>
                           padding: EdgeInsets.only(left: 9 * sss),
                           child: Text(
                             "Ctrl+,",
-                            style: GoogleFonts.inter(
+                            style: GoogleFonts.outfit(
                               color: const Color.fromARGB(175, 255, 255, 255),
-                              fontSize: 9 * sss,
+                              fontSize: 10 * sss,
                               fontWeight: FontWeight.w400,
                             ),
                           ),
@@ -660,9 +686,9 @@ class _SettingsPageState extends ConsumerState<SettingsPage>
                           padding: EdgeInsets.only(right: 9 * sss),
                           child: Text(
                             "Ctrl+.",
-                            style: GoogleFonts.inter(
+                            style: GoogleFonts.outfit(
                               color: const Color.fromARGB(175, 255, 255, 255),
-                              fontSize: 9 * sss,
+                              fontSize: 10 * sss,
                               fontWeight: FontWeight.w400,
                             ),
                           ),
@@ -676,7 +702,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage>
                       padding: EdgeInsets.only(left: 25),
                       child: Text(
                         'Window Border Opacity'.tr(),
-                        style: GoogleFonts.inter(
+                        style: GoogleFonts.outfit(
                           color: const Color.fromARGB(175, 255, 255, 255),
                           fontSize: 11 * sss,
                           fontWeight: FontWeight.w500,
@@ -719,7 +745,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage>
                       padding: EdgeInsets.only(left: 25),
                       child: Text(
                         'Window Corner Radius'.tr(),
-                        style: GoogleFonts.inter(
+                        style: GoogleFonts.outfit(
                           color: const Color.fromARGB(175, 255, 255, 255),
                           fontSize: 11 * sss,
                           fontWeight: FontWeight.w500,
@@ -806,7 +832,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage>
                       ),
                     ],
                   ),
-                  SizedBox(height: 17 * sss),
+                  SizedBox(height: 20 * sss),
 
                   /// GENERAL/OTHER ///
                   Row(
@@ -816,9 +842,9 @@ class _SettingsPageState extends ConsumerState<SettingsPage>
                           padding: EdgeInsets.only(left: 5 * sss),
                           child: Text(
                             "General",
-                            style: GoogleFonts.inter(
+                            style: GoogleFonts.outfit(
                               color: Colors.white,
-                              fontSize: 14 * sss,
+                              fontSize: 15 * sss,
                               fontWeight: FontWeight.w600,
                             ),
                           ),
@@ -836,7 +862,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage>
                       ),
                     ],
                   ),
-                  SizedBox(height: 13 * sss),
+                  SizedBox(height: 16 * sss),
                   enter(
                     child: StylizedDropdown(
                       ref: ref,
@@ -873,9 +899,9 @@ class _SettingsPageState extends ConsumerState<SettingsPage>
                     child: Center(
                       child: Text(
                         "Alt+T",
-                        style: GoogleFonts.inter(
+                        style: GoogleFonts.outfit(
                           color: const Color.fromARGB(175, 255, 255, 255),
-                          fontSize: 9 * sss,
+                          fontSize: 10 * sss,
                           fontWeight: FontWeight.w400,
                         ),
                       ),
@@ -1022,11 +1048,11 @@ class _SettingsPageState extends ConsumerState<SettingsPage>
 
     if (modsPathStatus == ModsPathStatus.invalidNotExist) {
       setState(() {
-        _modsFolderFieldErrorText = "Folder doesn't exist".tr();
+        _modsFolderFieldErrorText = "Folder not found".tr();
       });
     } else if (modsPathStatus.isFullyInvalid) {
       setState(() {
-        _modsFolderFieldErrorText = "Mods folder is invalid".tr();
+        _modsFolderFieldErrorText = "Not a valid Mods folder".tr();
       });
     } else {
       setState(() {
@@ -1067,15 +1093,15 @@ class _SettingsPageState extends ConsumerState<SettingsPage>
   String _getTargetProcessHintText() {
     switch (ref.watch(targetGameProvider)) {
       case TargetGame.Wuthering_Waves:
-        return '${'example:'.tr()} Client-Win64-Shipping.exe';
+        return '${'Example:'.tr()} Client-Win64-Shipping.exe';
       case TargetGame.Genshin_Impact:
-        return '${'example:'.tr()} GenshinImpact.exe';
+        return '${'Example:'.tr()} GenshinImpact.exe';
       case TargetGame.Honkai_Star_Rail:
-        return '${'example:'.tr()} StarRail.exe';
+        return '${'Example:'.tr()} StarRail.exe';
       case TargetGame.Zenless_Zone_Zero:
-        return '${'example:'.tr()} ZenlessZoneZero.exe';
+        return '${'Example:'.tr()} ZenlessZoneZero.exe';
       case TargetGame.Arknights_Endfield:
-        return '${'example:'.tr()} Endfield.exe';
+        return '${'Example:'.tr()} Endfield.exe';
       default:
         return '';
     }
@@ -1084,15 +1110,15 @@ class _SettingsPageState extends ConsumerState<SettingsPage>
   String _getModsPathHintText() {
     switch (ref.watch(targetGameProvider)) {
       case TargetGame.Wuthering_Waves:
-        return '${'example:'.tr()} D:\\XXMI Launcher\\WWMI\\Mods';
+        return '${'Example:'.tr()} D:\\XXMI Launcher\\WWMI\\Mods';
       case TargetGame.Genshin_Impact:
-        return '${'example:'.tr()} D:\\XXMI Launcher\\GIMI\\Mods';
+        return '${'Example:'.tr()} D:\\XXMI Launcher\\GIMI\\Mods';
       case TargetGame.Honkai_Star_Rail:
-        return '${'example:'.tr()} D:\\XXMI Launcher\\SRMI\\Mods';
+        return '${'Example:'.tr()} D:\\XXMI Launcher\\SRMI\\Mods';
       case TargetGame.Zenless_Zone_Zero:
-        return '${'example:'.tr()} D:\\XXMI Launcher\\ZZMI\\Mods';
+        return '${'Example:'.tr()} D:\\XXMI Launcher\\ZZMI\\Mods';
       case TargetGame.Arknights_Endfield:
-        return '${'example:'.tr()} D:\\XXMI Launcher\\EFMI\\Mods';
+        return '${'Example:'.tr()} D:\\XXMI Launcher\\EFMI\\Mods';
       default:
         return '';
     }
@@ -1195,8 +1221,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage>
   }
 
   String _wineHelperStatusText() => switch (_helperState) {
-    WineHelperState.notConnected =>
-      'Open the target game and connect to it'.tr(),
+    WineHelperState.notConnected => 'Start your game first, then connect.'.tr(),
     WineHelperState.connecting => 'Connecting...'.tr(),
     WineHelperState.connected => 'Connected'.tr(),
     WineHelperState.failed => _helperMessage,
@@ -1210,6 +1235,36 @@ class _SettingsPageState extends ConsumerState<SettingsPage>
   };
 
   void _onSaveModsCustomizationsClicked() {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      barrierColor: const Color.fromARGB(
+        100,
+        0,
+        0,
+        0,
+      ), // lighter, so the blur can be seen
+      builder:
+          (context) => NavDialog(
+            sss: ref.watch(zoomScaleProvider),
+            title: 'Restoring mods',
+            canClose: false,
+            content: const Text('Please wait...'),
+            actions: [
+              TextButton(
+                onPressed: () {
+                  Navigator.of(context).pop();
+                  ref.read(alertDialogShownProvider.notifier).state = false;
+                },
+                child: Text(
+                  'Cancel'.tr(),
+                  style: GoogleFonts.outfit(color: getAccentColor(ref)),
+                ),
+              ),
+            ],
+          ),
+    );
+    return;
     if (ref.read(validModsPath) == null) return;
     ref.read(alertDialogShownProvider.notifier).state = true;
     showDialog(

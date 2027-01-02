@@ -1105,7 +1105,7 @@ Future<List<TextSpan>> restoreManagedMod(List<Directory> modDirs) async {
           TextSpan(
             text:
                 '${'Error restoring'.tr(args: [p.basename(folder.path)])}.\n${ConstantVar.defaultErrorInfo}\n\n',
-            style: GoogleFonts.inter(color: Colors.red, fontSize: 14),
+            style: GoogleFonts.outfit(color: Colors.red, fontSize: 14),
           ),
         );
       }
@@ -1116,7 +1116,7 @@ Future<List<TextSpan>> restoreManagedMod(List<Directory> modDirs) async {
     containsError
         ? TextSpan(
           text: 'Mods restored. But there are some errors.'.tr(),
-          style: GoogleFonts.inter(
+          style: GoogleFonts.outfit(
             color: const Color.fromARGB(255, 189, 170, 0),
             fontWeight: FontWeight.w600,
             fontSize: 14,
@@ -1124,7 +1124,7 @@ Future<List<TextSpan>> restoreManagedMod(List<Directory> modDirs) async {
         )
         : TextSpan(
           text: 'Mods restored!'.tr(),
-          style: GoogleFonts.inter(color: Colors.green, fontSize: 14),
+          style: GoogleFonts.outfit(color: Colors.green, fontSize: 14),
         ),
   );
   return operationLogs;
@@ -1215,7 +1215,7 @@ Future<List<TextSpan>> updateModData(
       operationLogs.add(
         TextSpan(
           text: "Duplicate modding library".tr(args: [libName, filePaths]),
-          style: GoogleFonts.inter(
+          style: GoogleFonts.outfit(
             color: const Color.fromARGB(255, 189, 170, 0),
             fontSize: 14,
           ),
@@ -1224,7 +1224,7 @@ Future<List<TextSpan>> updateModData(
       operationLogs.add(
         TextSpan(
           text: "Keep only one copy of modding library".tr(args: [libName]),
-          style: GoogleFonts.inter(
+          style: GoogleFonts.outfit(
             color: Colors.red,
             fontWeight: FontWeight.bold,
             fontSize: 14,
@@ -1255,7 +1255,7 @@ Future<List<TextSpan>> updateModData(
                   : p.relative(filePath, from: managedPath),
             ],
           ),
-          style: GoogleFonts.inter(
+          style: GoogleFonts.outfit(
             color: const Color.fromARGB(255, 189, 170, 0),
             fontSize: 14,
           ),
@@ -1285,7 +1285,7 @@ Future<List<TextSpan>> updateModData(
                   : p.relative(filePath, from: managedPath),
             ],
           ),
-          style: GoogleFonts.inter(
+          style: GoogleFonts.outfit(
             color: const Color.fromARGB(255, 189, 170, 0),
             fontSize: 14,
           ),
@@ -1296,7 +1296,7 @@ Future<List<TextSpan>> updateModData(
           text: "Please put modding library outside managed folder".tr(
             args: [libName],
           ),
-          style: GoogleFonts.inter(
+          style: GoogleFonts.outfit(
             color: Colors.red,
             fontWeight: FontWeight.bold,
             fontSize: 14,
@@ -1319,7 +1319,7 @@ Future<List<TextSpan>> updateModData(
           text: "The following ini files have paths that are too long".tr(
             args: ["  <>  ${longPathIniFiles.join("\n  <>  ")}"],
           ),
-          style: GoogleFonts.inter(
+          style: GoogleFonts.outfit(
             color: const Color.fromARGB(255, 189, 170, 0),
             fontSize: 14,
           ),
@@ -1328,7 +1328,7 @@ Future<List<TextSpan>> updateModData(
       operationLogs.add(
         TextSpan(
           text: "Please shorten the folder names".tr(),
-          style: GoogleFonts.inter(
+          style: GoogleFonts.outfit(
             color: Colors.red,
             fontWeight: FontWeight.bold,
             fontSize: 14,
@@ -1401,7 +1401,7 @@ Future<List<TextSpan>> updateModData(
             children: [
               TextSpan(
                 text: 'Mods successfully managed!'.tr(),
-                style: GoogleFonts.inter(
+                style: GoogleFonts.outfit(
                   color: Colors.green,
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
@@ -1409,7 +1409,7 @@ Future<List<TextSpan>> updateModData(
               ),
               TextSpan(
                 text: '  $timeText',
-                style: GoogleFonts.inter(
+                style: GoogleFonts.outfit(
                   color: Colors.grey,
                   fontSize: 13,
                   fontWeight: FontWeight.w400,
@@ -1420,7 +1420,7 @@ Future<List<TextSpan>> updateModData(
                   text:
                       'To get faster mod reload, consider disabling mods you rarely use.'
                           .tr(),
-                  style: GoogleFonts.inter(
+                  style: GoogleFonts.outfit(
                     color: Colors.white,
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
@@ -1429,7 +1429,7 @@ Future<List<TextSpan>> updateModData(
               if (usingCustomXxmiDll.value)
                 TextSpan(
                   text: 'XXMI for NRMM detected'.tr(),
-                  style: GoogleFonts.inter(
+                  style: GoogleFonts.outfit(
                     color: Colors.yellow,
                     fontSize: 13,
                     fontWeight: FontWeight.w400,
@@ -1438,7 +1438,7 @@ Future<List<TextSpan>> updateModData(
               if (!usingCustomXxmiDll.value && !usingSupportedXxmiDll.value)
                 TextSpan(
                   text: 'Standard XXMI/3DMigoto detected'.tr(),
-                  style: GoogleFonts.inter(
+                  style: GoogleFonts.outfit(
                     color: Colors.grey,
                     fontSize: 13,
                     fontWeight: FontWeight.w400,
@@ -1447,7 +1447,7 @@ Future<List<TextSpan>> updateModData(
               if (!usingCustomXxmiDll.value && usingSupportedXxmiDll.value)
                 TextSpan(
                   text: 'Supported XXMI/3DMigoto detected'.tr(),
-                  style: GoogleFonts.inter(
+                  style: GoogleFonts.outfit(
                     color: Colors.grey,
                     fontSize: 13,
                     fontWeight: FontWeight.w400,
@@ -1456,7 +1456,7 @@ Future<List<TextSpan>> updateModData(
               if (usingCustomXxmiDll.value)
                 TextSpan(
                   text: '\n${'Learn more'.tr()}',
-                  style: GoogleFonts.inter(
+                  style: GoogleFonts.outfit(
                     color: Colors.yellow,
                     fontSize: 13,
                     fontWeight: FontWeight.w500,
@@ -1481,7 +1481,7 @@ Future<List<TextSpan>> updateModData(
             text:
                 'Mods managed but with some errors. Read error information above and try again.'
                     .tr(),
-            style: GoogleFonts.inter(
+            style: GoogleFonts.outfit(
               color: const Color.fromARGB(255, 189, 170, 0),
               fontSize: 14,
               fontWeight: FontWeight.w600,
@@ -1494,7 +1494,7 @@ Future<List<TextSpan>> updateModData(
       operationLogs.add(
         TextSpan(
           text: "Please do manual reload with F10".tr(),
-          style: GoogleFonts.inter(
+          style: GoogleFonts.outfit(
             color: const Color.fromARGB(255, 189, 170, 0),
             fontWeight: FontWeight.w600,
             fontSize: 14,
@@ -1508,7 +1508,7 @@ Future<List<TextSpan>> updateModData(
       TextSpan(
         text:
             "${'Duplicate namespace that cannot be automatically fixed'.tr(args: [e.groupName.toString(), e.modName])}${ConstantVar.defaultErrorInfo}",
-        style: GoogleFonts.inter(color: Colors.red, fontSize: 14),
+        style: GoogleFonts.outfit(color: Colors.red, fontSize: 14),
       ),
     );
   } on IniHandlerException catch (e) {
@@ -1516,13 +1516,13 @@ Future<List<TextSpan>> updateModData(
     operationLogs.add(
       TextSpan(
         text: "${'Failed to call function to detect errored lines.'.tr()}\n",
-        style: GoogleFonts.inter(color: Colors.red, fontSize: 14),
+        style: GoogleFonts.outfit(color: Colors.red, fontSize: 14),
       ),
     );
     operationLogs.add(
       TextSpan(
         text: e.toString(),
-        style: GoogleFonts.inter(
+        style: GoogleFonts.outfit(
           color: Colors.grey,
           fontSize: 13,
           fontWeight: FontWeight.w400,
@@ -1534,13 +1534,13 @@ Future<List<TextSpan>> updateModData(
     operationLogs.add(
       TextSpan(
         text: "${'Unexpected error!'.tr()} ${ConstantVar.defaultErrorInfo}\n",
-        style: GoogleFonts.inter(color: Colors.red, fontSize: 14),
+        style: GoogleFonts.outfit(color: Colors.red, fontSize: 14),
       ),
     );
     operationLogs.add(
       TextSpan(
         text: e.toString(),
-        style: GoogleFonts.inter(
+        style: GoogleFonts.outfit(
           color: Colors.grey,
           fontSize: 13,
           fontWeight: FontWeight.w400,
@@ -2196,7 +2196,7 @@ Future<void> _createBackgroundKeypressIni(
       TextSpan(
         text:
             "${'Error cannot create'.tr(args: [ConstantVar.nrmmKeypressFileName])}.\n${ConstantVar.defaultErrorInfo}\n\n",
-        style: GoogleFonts.inter(color: Colors.red, fontSize: 14),
+        style: GoogleFonts.outfit(color: Colors.red, fontSize: 14),
       ),
     );
   }
@@ -2225,7 +2225,7 @@ Future<void> _createManagerGroupIni(
       TextSpan(
         text:
             "${'Error cannot create'.tr(args: [ConstantVar.managerGroupFileName])}.\n${ConstantVar.defaultErrorInfo}\n\n",
-        style: GoogleFonts.inter(color: Colors.red, fontSize: 14),
+        style: GoogleFonts.outfit(color: Colors.red, fontSize: 14),
       ),
     );
   }
@@ -2253,7 +2253,7 @@ Future<void> _deleteGroupIniFiles(
               TextSpan(
                 text:
                     '${'Error cannot delete previous unused group config'.tr(args: [fileName])}.\n${ConstantVar.defaultErrorInfo}\n\n',
-                style: GoogleFonts.inter(color: Colors.red),
+                style: GoogleFonts.outfit(color: Colors.red),
               ),
             );
           }
@@ -2373,7 +2373,7 @@ Future<void> _createGroupIni(
       TextSpan(
         text:
             "${'Error cannot create'.tr(args: ['group_$groupIndex.ini'])}.\n${ConstantVar.defaultErrorInfo}\n\n",
-        style: GoogleFonts.inter(color: Colors.red, fontSize: 14),
+        style: GoogleFonts.outfit(color: Colors.red, fontSize: 14),
       ),
     );
   }
@@ -2441,7 +2441,7 @@ Future<void> _manageMod(
       TextSpan(
         text:
             '${'Error in managing mod!'.tr()} ${ConstantVar.defaultErrorInfo}\n\n',
-        style: GoogleFonts.inter(color: Colors.red, fontSize: 14),
+        style: GoogleFonts.outfit(color: Colors.red, fontSize: 14),
       ),
     );
   }
@@ -2505,7 +2505,7 @@ Future<void> _modifyIniFile(
       TextSpan(
         text:
             '${'Error! Cannot modify .ini file'.tr(args: [iniFilePath])}.\n${ConstantVar.defaultErrorInfo}\n\n',
-        style: GoogleFonts.inter(color: Colors.red, fontSize: 14),
+        style: GoogleFonts.outfit(color: Colors.red, fontSize: 14),
       ),
     );
   }

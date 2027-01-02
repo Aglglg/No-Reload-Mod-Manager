@@ -182,7 +182,7 @@ class _TabSettingsState extends ConsumerState<TabSettings> {
                       Container(height: 10 * sss),
                       Text(
                         'Restorer'.tr(),
-                        style: GoogleFonts.inter(
+                        style: GoogleFonts.outfit(
                           color: Colors.white,
                           fontSize: 14 * sss,
                           fontWeight: FontWeight.w600,
@@ -211,7 +211,7 @@ class _TabSettingsState extends ConsumerState<TabSettings> {
                                   additionalContent: TextSpan(
                                     text:
                                         "\n${'Restoring mods will remove mod manager\'s specific lines, so that it can be used again without mod manager.'.tr()}",
-                                    style: GoogleFonts.inter(
+                                    style: GoogleFonts.outfit(
                                       color: const Color.fromARGB(
                                         255,
                                         189,
@@ -245,7 +245,7 @@ class _TabSettingsState extends ConsumerState<TabSettings> {
                                     child: Text(
                                       _getRestoreInfoText(),
                                       textAlign: TextAlign.center,
-                                      style: GoogleFonts.inter(
+                                      style: GoogleFonts.outfit(
                                         color: const Color.fromARGB(
                                           127,
                                           255,
@@ -268,7 +268,7 @@ class _TabSettingsState extends ConsumerState<TabSettings> {
                         "Only for mods that are directly removed via File Explorer (without right-click on “Mods” tab)"
                             .tr(),
                         textAlign: TextAlign.center,
-                        style: GoogleFonts.inter(
+                        style: GoogleFonts.outfit(
                           color: const Color.fromARGB(200, 255, 255, 255),
                           fontSize: 11 * sss,
                           fontWeight: FontWeight.w500,
@@ -287,7 +287,7 @@ class _TabSettingsState extends ConsumerState<TabSettings> {
 
                       Text(
                         'Overall Scale'.tr(),
-                        style: GoogleFonts.inter(
+                        style: GoogleFonts.outfit(
                           color: Colors.white,
                           fontSize: 14 * sss,
                           fontWeight: FontWeight.w600,
@@ -331,7 +331,7 @@ class _TabSettingsState extends ConsumerState<TabSettings> {
                       Container(height: 10 * sss),
                       Text(
                         'Background Transparency'.tr(),
-                        style: GoogleFonts.inter(
+                        style: GoogleFonts.outfit(
                           color: Colors.white,
                           fontSize: 14 * sss,
                           fontWeight: FontWeight.w600,
@@ -361,7 +361,7 @@ class _TabSettingsState extends ConsumerState<TabSettings> {
                       Container(height: 10 * sss),
                       Text(
                         'Window Border Opacity'.tr(),
-                        style: GoogleFonts.inter(
+                        style: GoogleFonts.outfit(
                           color: Colors.white,
                           fontSize: 14 * sss,
                           fontWeight: FontWeight.w600,
@@ -391,7 +391,7 @@ class _TabSettingsState extends ConsumerState<TabSettings> {
                       Container(height: 10 * sss),
                       Text(
                         'Window Corner Radius'.tr(),
-                        style: GoogleFonts.inter(
+                        style: GoogleFonts.outfit(
                           color: Colors.white,
                           fontSize: 14 * sss,
                           fontWeight: FontWeight.w600,
@@ -423,7 +423,7 @@ class _TabSettingsState extends ConsumerState<TabSettings> {
                       Container(height: 0 * sss),
                       Text(
                         'Accent Color'.tr(),
-                        style: GoogleFonts.inter(
+                        style: GoogleFonts.outfit(
                           color: Colors.white,
                           fontSize: 14 * sss,
                           fontWeight: FontWeight.w600,
@@ -455,7 +455,7 @@ class _TabSettingsState extends ConsumerState<TabSettings> {
                                 enabledBorder: InputBorder.none,
                                 border: UnderlineInputBorder(),
                                 hintText: '#2195f3',
-                                hintStyle: GoogleFonts.inter(
+                                hintStyle: GoogleFonts.outfit(
                                   fontWeight: FontWeight.w500,
                                   color: const Color.fromARGB(
                                     60,
@@ -468,7 +468,7 @@ class _TabSettingsState extends ConsumerState<TabSettings> {
                               ),
                               maxLines: 1,
                               keyboardType: TextInputType.none,
-                              style: GoogleFonts.inter(
+                              style: GoogleFonts.outfit(
                                 fontWeight: FontWeight.w500,
                                 color: Colors.white,
                                 fontSize: 13 * sss,
@@ -488,7 +488,7 @@ class _TabSettingsState extends ConsumerState<TabSettings> {
                       Container(height: 15 * sss),
                       Text(
                         'Background Color'.tr(),
-                        style: GoogleFonts.inter(
+                        style: GoogleFonts.outfit(
                           color: Colors.white,
                           fontSize: 14 * sss,
                           fontWeight: FontWeight.w600,
@@ -519,7 +519,7 @@ class _TabSettingsState extends ConsumerState<TabSettings> {
                                 enabledBorder: InputBorder.none,
                                 border: UnderlineInputBorder(),
                                 hintText: '#000000',
-                                hintStyle: GoogleFonts.inter(
+                                hintStyle: GoogleFonts.outfit(
                                   fontWeight: FontWeight.w500,
                                   color: const Color.fromARGB(
                                     60,
@@ -532,7 +532,7 @@ class _TabSettingsState extends ConsumerState<TabSettings> {
                               ),
                               maxLines: 1,
                               keyboardType: TextInputType.none,
-                              style: GoogleFonts.inter(
+                              style: GoogleFonts.outfit(
                                 fontWeight: FontWeight.w500,
                                 color: Colors.white,
                                 fontSize: 13 * sss,
@@ -558,7 +558,7 @@ class _TabSettingsState extends ConsumerState<TabSettings> {
                       Container(height: 10 * sss),
                       Text(
                         'Window Toggle Hotkeys'.tr(),
-                        style: GoogleFonts.inter(
+                        style: GoogleFonts.outfit(
                           color: Colors.white,
                           fontSize: 14 * sss,
                           fontWeight: FontWeight.w600,
@@ -571,7 +571,7 @@ class _TabSettingsState extends ConsumerState<TabSettings> {
                             child: Text(
                               'Keyboard Toggle'.tr(),
                               textAlign: TextAlign.center,
-                              style: GoogleFonts.inter(
+                              style: GoogleFonts.outfit(
                                 color: const Color.fromARGB(200, 255, 255, 255),
                                 fontSize: 11 * sss,
                                 fontWeight: FontWeight.w500,
@@ -583,7 +583,7 @@ class _TabSettingsState extends ConsumerState<TabSettings> {
                             child: Text(
                               'Gamepad(XInput) Toggle'.tr(),
                               textAlign: TextAlign.center,
-                              style: GoogleFonts.inter(
+                              style: GoogleFonts.outfit(
                                 color: const Color.fromARGB(200, 255, 255, 255),
                                 fontSize: 11 * sss,
                                 fontWeight: FontWeight.w500,
@@ -630,7 +630,7 @@ class _TabSettingsState extends ConsumerState<TabSettings> {
                                               child: Center(
                                                 child: Text(
                                                   "Alt+W",
-                                                  style: GoogleFonts.inter(
+                                                  style: GoogleFonts.outfit(
                                                     color: Colors.white,
                                                     fontWeight: FontWeight.w500,
                                                     fontSize: 12 * sss,
@@ -643,7 +643,7 @@ class _TabSettingsState extends ConsumerState<TabSettings> {
                                               child: Center(
                                                 child: Text(
                                                   "Alt+S",
-                                                  style: GoogleFonts.inter(
+                                                  style: GoogleFonts.outfit(
                                                     color: Colors.white,
                                                     fontWeight: FontWeight.w500,
                                                     fontSize: 12 * sss,
@@ -656,7 +656,7 @@ class _TabSettingsState extends ConsumerState<TabSettings> {
                                               child: Center(
                                                 child: Text(
                                                   "Alt+A",
-                                                  style: GoogleFonts.inter(
+                                                  style: GoogleFonts.outfit(
                                                     color: Colors.white,
                                                     fontWeight: FontWeight.w500,
                                                     fontSize: 12 * sss,
@@ -669,7 +669,7 @@ class _TabSettingsState extends ConsumerState<TabSettings> {
                                               child: Center(
                                                 child: Text(
                                                   "Alt+D",
-                                                  style: GoogleFonts.inter(
+                                                  style: GoogleFonts.outfit(
                                                     color: Colors.white,
                                                     fontWeight: FontWeight.w500,
                                                     fontSize: 12 * sss,
@@ -690,7 +690,7 @@ class _TabSettingsState extends ConsumerState<TabSettings> {
                                                   .setHotkeyKeyboard(value);
                                             }
                                           },
-                                          style: GoogleFonts.inter(
+                                          style: GoogleFonts.outfit(
                                             color: Colors.white,
                                           ),
                                         )
@@ -736,7 +736,7 @@ class _TabSettingsState extends ConsumerState<TabSettings> {
                                               child: Center(
                                                 child: Text(
                                                   "None".tr(),
-                                                  style: GoogleFonts.inter(
+                                                  style: GoogleFonts.outfit(
                                                     color: Colors.white,
                                                     fontWeight: FontWeight.w500,
                                                     fontSize: 12 * sss,
@@ -749,7 +749,7 @@ class _TabSettingsState extends ConsumerState<TabSettings> {
                                               child: Center(
                                                 child: Text(
                                                   "LeftStick+B",
-                                                  style: GoogleFonts.inter(
+                                                  style: GoogleFonts.outfit(
                                                     color: Colors.white,
                                                     fontWeight: FontWeight.w500,
                                                     fontSize: 12 * sss,
@@ -762,7 +762,7 @@ class _TabSettingsState extends ConsumerState<TabSettings> {
                                               child: Center(
                                                 child: Text(
                                                   "LeftStick+A",
-                                                  style: GoogleFonts.inter(
+                                                  style: GoogleFonts.outfit(
                                                     color: Colors.white,
                                                     fontWeight: FontWeight.w500,
                                                     fontSize: 12 * sss,
@@ -775,7 +775,7 @@ class _TabSettingsState extends ConsumerState<TabSettings> {
                                               child: Center(
                                                 child: Text(
                                                   "LeftStick+RB",
-                                                  style: GoogleFonts.inter(
+                                                  style: GoogleFonts.outfit(
                                                     color: Colors.white,
                                                     fontWeight: FontWeight.w500,
                                                     fontSize: 12 * sss,
@@ -788,7 +788,7 @@ class _TabSettingsState extends ConsumerState<TabSettings> {
                                               child: Center(
                                                 child: Text(
                                                   "Select+Start",
-                                                  style: GoogleFonts.inter(
+                                                  style: GoogleFonts.outfit(
                                                     color: Colors.white,
                                                     fontWeight: FontWeight.w500,
                                                     fontSize: 12 * sss,
@@ -801,7 +801,7 @@ class _TabSettingsState extends ConsumerState<TabSettings> {
                                               child: Center(
                                                 child: Text(
                                                   "LeftStick+RightStick",
-                                                  style: GoogleFonts.inter(
+                                                  style: GoogleFonts.outfit(
                                                     color: Colors.white,
                                                     fontWeight: FontWeight.w500,
                                                     fontSize: 12 * sss,
@@ -822,7 +822,7 @@ class _TabSettingsState extends ConsumerState<TabSettings> {
                                                   .setHotkeyGamepad(value);
                                             }
                                           },
-                                          style: GoogleFonts.inter(
+                                          style: GoogleFonts.outfit(
                                             color: Colors.white,
                                           ),
                                         )
@@ -846,7 +846,7 @@ class _TabSettingsState extends ConsumerState<TabSettings> {
                         children: [
                           Text(
                             'Languages'.tr(),
-                            style: GoogleFonts.inter(
+                            style: GoogleFonts.outfit(
                               color: Colors.white,
                               fontSize: 14 * sss,
                               fontWeight: FontWeight.w600,
@@ -885,7 +885,7 @@ class _TabSettingsState extends ConsumerState<TabSettings> {
                                             child: Center(
                                               child: Text(
                                                 locale.toLanguageName(),
-                                                style: GoogleFonts.inter(
+                                                style: GoogleFonts.outfit(
                                                   color: Colors.white,
                                                   fontWeight: FontWeight.w500,
                                                   fontSize: 12 * sss,
@@ -912,7 +912,7 @@ class _TabSettingsState extends ConsumerState<TabSettings> {
                                         );
                                       }
                                     },
-                                    style: GoogleFonts.inter(
+                                    style: GoogleFonts.outfit(
                                       color: Colors.white,
                                     ),
                                   )
@@ -929,7 +929,7 @@ class _TabSettingsState extends ConsumerState<TabSettings> {
 
                       Text(
                         'Navigation Hotkeys'.tr(),
-                        style: GoogleFonts.inter(
+                        style: GoogleFonts.outfit(
                           color: Colors.white,
                           fontSize: 14 * sss,
                           fontWeight: FontWeight.w600,
@@ -944,7 +944,7 @@ class _TabSettingsState extends ConsumerState<TabSettings> {
                             children: [
                               Text(
                                 'Mod Navigation'.tr(),
-                                style: GoogleFonts.inter(
+                                style: GoogleFonts.outfit(
                                   color: const Color.fromARGB(
                                     200,
                                     255,
@@ -1016,7 +1016,7 @@ class _TabSettingsState extends ConsumerState<TabSettings> {
                             children: [
                               Text(
                                 'Select Mod'.tr(),
-                                style: GoogleFonts.inter(
+                                style: GoogleFonts.outfit(
                                   color: const Color.fromARGB(
                                     200,
                                     255,
@@ -1046,7 +1046,7 @@ class _TabSettingsState extends ConsumerState<TabSettings> {
                             children: [
                               Text(
                                 'Mod Keybind'.tr(),
-                                style: GoogleFonts.inter(
+                                style: GoogleFonts.outfit(
                                   color: const Color.fromARGB(
                                     200,
                                     255,
@@ -1076,7 +1076,7 @@ class _TabSettingsState extends ConsumerState<TabSettings> {
                             children: [
                               Text(
                                 'Tab Navigation'.tr(),
-                                style: GoogleFonts.inter(
+                                style: GoogleFonts.outfit(
                                   color: const Color.fromARGB(
                                     200,
                                     255,
@@ -1123,7 +1123,7 @@ class _TabSettingsState extends ConsumerState<TabSettings> {
                             children: [
                               Text(
                                 'Search'.tr(),
-                                style: GoogleFonts.inter(
+                                style: GoogleFonts.outfit(
                                   color: const Color.fromARGB(
                                     200,
                                     255,
@@ -1180,7 +1180,7 @@ class _TabSettingsState extends ConsumerState<TabSettings> {
                           child: Text(
                             'Check for Updates'.tr(),
                             textAlign: TextAlign.center,
-                            style: GoogleFonts.inter(
+                            style: GoogleFonts.outfit(
                               fontSize: 12 * sss,
                               fontWeight: FontWeight.w500,
                               color: Colors.white,
@@ -1214,7 +1214,7 @@ class _TabSettingsState extends ConsumerState<TabSettings> {
                           child: Text(
                             'Reset Position'.tr(),
                             textAlign: TextAlign.center,
-                            style: GoogleFonts.inter(
+                            style: GoogleFonts.outfit(
                               fontSize: 12 * sss,
                               fontWeight: FontWeight.w500,
                               color: Colors.white,
@@ -1226,7 +1226,7 @@ class _TabSettingsState extends ConsumerState<TabSettings> {
                       Text(
                         "Alt+T",
                         textAlign: TextAlign.center,
-                        style: GoogleFonts.inter(
+                        style: GoogleFonts.outfit(
                           color: const Color.fromARGB(200, 255, 255, 255),
                           fontSize: 11 * sss,
                           fontWeight: FontWeight.w500,
@@ -1253,7 +1253,7 @@ class _TabSettingsState extends ConsumerState<TabSettings> {
                           child: Text(
                             'Exit'.tr(),
                             textAlign: TextAlign.center,
-                            style: GoogleFonts.inter(
+                            style: GoogleFonts.outfit(
                               fontSize: 12 * sss,
                               fontWeight: FontWeight.w500,
                               color: Colors.white,
@@ -1278,7 +1278,7 @@ class _TabSettingsState extends ConsumerState<TabSettings> {
                               children: [
                                 Text(
                                   "Stats",
-                                  style: GoogleFonts.inter(
+                                  style: GoogleFonts.outfit(
                                     color: Colors.white,
                                     fontSize: 12 * sss,
                                     fontWeight: FontWeight.w600,
@@ -1296,7 +1296,7 @@ class _TabSettingsState extends ConsumerState<TabSettings> {
                               children: [
                                 Text(
                                   "Support me".tr(),
-                                  style: GoogleFonts.inter(
+                                  style: GoogleFonts.outfit(
                                     color: Colors.white,
                                     fontSize: 12 * sss,
                                     fontWeight: FontWeight.w600,
@@ -1330,7 +1330,7 @@ class _TabSettingsState extends ConsumerState<TabSettings> {
                               children: [
                                 Text(
                                   "Contact for help".tr(),
-                                  style: GoogleFonts.inter(
+                                  style: GoogleFonts.outfit(
                                     color: Colors.white,
                                     fontSize: 12 * sss,
                                     fontWeight: FontWeight.w600,
@@ -1364,7 +1364,7 @@ class _TabSettingsState extends ConsumerState<TabSettings> {
                               children: [
                                 Text(
                                   "Tutorial".tr(),
-                                  style: GoogleFonts.inter(
+                                  style: GoogleFonts.outfit(
                                     color: Colors.white,
                                     fontSize: 12 * sss,
                                     fontWeight: FontWeight.w600,
@@ -1408,7 +1408,7 @@ class _TabSettingsState extends ConsumerState<TabSettings> {
           alignment: Alignment.bottomCenter,
           child: Text(
             appVersion,
-            style: GoogleFonts.inter(color: Colors.white, fontSize: 10 * sss),
+            style: GoogleFonts.outfit(color: Colors.white, fontSize: 10 * sss),
           ),
         ),
       ],
@@ -1821,7 +1821,7 @@ class _GameSettingsState extends ConsumerState<GameSettings> {
           //GAME TITLE TEXT
           Text(
             _getTitleSettingText(),
-            style: GoogleFonts.inter(
+            style: GoogleFonts.outfit(
               color: Colors.white,
               fontWeight: FontWeight.w600,
               fontSize: 14 * sss,
@@ -1839,7 +1839,7 @@ class _GameSettingsState extends ConsumerState<GameSettings> {
                 child: Center(
                   child: Text(
                     'Target Process'.tr(),
-                    style: GoogleFonts.inter(
+                    style: GoogleFonts.outfit(
                       color: const Color.fromARGB(200, 255, 255, 255),
                       fontSize: 11 * sss,
                       fontWeight: FontWeight.w500,
@@ -1852,7 +1852,7 @@ class _GameSettingsState extends ConsumerState<GameSettings> {
                 child: Center(
                   child: Text(
                     modsPathText,
-                    style: GoogleFonts.inter(
+                    style: GoogleFonts.outfit(
                       color: const Color.fromARGB(200, 255, 255, 255),
                       fontSize: 11 * sss,
                       fontWeight: FontWeight.w500,
@@ -1884,7 +1884,7 @@ class _GameSettingsState extends ConsumerState<GameSettings> {
                       child: TextField(
                         cursorColor: getAccentColor(ref),
                         textAlign: TextAlign.center,
-                        style: GoogleFonts.inter(
+                        style: GoogleFonts.outfit(
                           color: Colors.white,
                           fontSize: 12 * sss,
                           fontWeight: FontWeight.w400,
@@ -1894,7 +1894,7 @@ class _GameSettingsState extends ConsumerState<GameSettings> {
                             vertical: 15 * sss,
                           ),
                           hintText: _getTargetProcessHintText(),
-                          hintStyle: GoogleFonts.inter(
+                          hintStyle: GoogleFonts.outfit(
                             color: const Color.fromARGB(90, 255, 255, 255),
                             fontSize: 12 * sss,
                             fontWeight: FontWeight.w400,
@@ -1950,7 +1950,7 @@ class _GameSettingsState extends ConsumerState<GameSettings> {
                             ).copyWith(dragDevices: {}),
                             child: TextField(
                               textAlign: TextAlign.center,
-                              style: GoogleFonts.inter(
+                              style: GoogleFonts.outfit(
                                 color: Colors.white,
                                 fontSize: 12 * sss,
                                 fontWeight: FontWeight.w400,
@@ -1959,7 +1959,7 @@ class _GameSettingsState extends ConsumerState<GameSettings> {
                               decoration: InputDecoration(
                                 fillColor: Colors.white,
                                 hintText: _getModsPathHintText(),
-                                hintStyle: GoogleFonts.inter(
+                                hintStyle: GoogleFonts.outfit(
                                   color: const Color.fromARGB(
                                     90,
                                     255,
@@ -2066,7 +2066,7 @@ class _GameSettingsState extends ConsumerState<GameSettings> {
                     child: Text(
                       'Update Mod Data'.tr(),
                       textAlign: TextAlign.center,
-                      style: GoogleFonts.inter(
+                      style: GoogleFonts.outfit(
                         fontSize: 12 * sss,
                         fontWeight: FontWeight.w500,
                         color: Colors.white,
@@ -2082,7 +2082,7 @@ class _GameSettingsState extends ConsumerState<GameSettings> {
             "Press this after you add/remove/edit/fix mods (usually when add/edit/remove mods directly via File Explorer)"
                 .tr(),
             textAlign: TextAlign.center,
-            style: GoogleFonts.inter(
+            style: GoogleFonts.outfit(
               color: const Color.fromARGB(200, 255, 255, 255),
               fontSize: 11 * sss,
               fontWeight: FontWeight.w500,
@@ -2110,7 +2110,7 @@ class _GameSettingsState extends ConsumerState<GameSettings> {
                       child: Text(
                         'Connect to Wine Helper'.tr(),
                         textAlign: TextAlign.center,
-                        style: GoogleFonts.inter(
+                        style: GoogleFonts.outfit(
                           fontSize: 12 * sss,
                           fontWeight: FontWeight.w500,
                           color: Colors.white,
@@ -2125,7 +2125,7 @@ class _GameSettingsState extends ConsumerState<GameSettings> {
             Text(
               _helperStatusText(),
               textAlign: TextAlign.center,
-              style: GoogleFonts.inter(
+              style: GoogleFonts.outfit(
                 color: _helperStatusColor(),
                 fontSize: 11 * sss,
                 fontWeight: FontWeight.w500,
@@ -2141,7 +2141,7 @@ class _GameSettingsState extends ConsumerState<GameSettings> {
             Text(
               "If the hotkey (Alt+W by default) does nothing in-game".tr(),
               textAlign: TextAlign.center,
-              style: GoogleFonts.inter(
+              style: GoogleFonts.outfit(
                 color: Colors.yellow,
                 fontSize: 11 * sss,
                 fontWeight: FontWeight.w500,
@@ -2190,7 +2190,7 @@ class _GameSettingsState extends ConsumerState<GameSettings> {
                     child: Text(
                       'Save Mod Customizations'.tr(),
                       textAlign: TextAlign.center,
-                      style: GoogleFonts.inter(
+                      style: GoogleFonts.outfit(
                         fontSize: 12 * sss,
                         fontWeight: FontWeight.w500,
                         color: Colors.white,
@@ -2205,7 +2205,7 @@ class _GameSettingsState extends ConsumerState<GameSettings> {
           Text(
             'Set current mod customizations (toggles/states) as default'.tr(),
             textAlign: TextAlign.center,
-            style: GoogleFonts.inter(
+            style: GoogleFonts.outfit(
               color: const Color.fromARGB(200, 255, 255, 255),
               fontSize: 11 * sss,
               fontWeight: FontWeight.w500,
@@ -2229,7 +2229,7 @@ class _GameSettingsState extends ConsumerState<GameSettings> {
                     child: Text(
                       'Enable/Disable Mods'.tr(),
                       textAlign: TextAlign.center,
-                      style: GoogleFonts.inter(
+                      style: GoogleFonts.outfit(
                         fontSize: 12 * sss,
                         fontWeight: FontWeight.w500,
                         color: Colors.white,
@@ -2245,7 +2245,7 @@ class _GameSettingsState extends ConsumerState<GameSettings> {
             "Helpful for troubleshooting unknown issues and reducing mod reload (F10) time"
                 .tr(),
             textAlign: TextAlign.center,
-            style: GoogleFonts.inter(
+            style: GoogleFonts.outfit(
               color: const Color.fromARGB(200, 255, 255, 255),
               fontSize: 11 * sss,
               fontWeight: FontWeight.w500,
@@ -2267,7 +2267,7 @@ List<Widget> groupFolderIconSection(
 
     Text(
       'Group Folder Icon'.tr(),
-      style: GoogleFonts.inter(
+      style: GoogleFonts.outfit(
         color: Colors.white,
         fontSize: 14 * sss,
         fontWeight: FontWeight.w600,
@@ -2277,7 +2277,7 @@ List<Widget> groupFolderIconSection(
     Text(
       "Optionally show group folder icons within File Explorer.".tr(),
       textAlign: TextAlign.center,
-      style: GoogleFonts.inter(
+      style: GoogleFonts.outfit(
         color: const Color.fromARGB(200, 255, 255, 255),
         fontSize: 11 * sss,
         fontWeight: FontWeight.w500,
@@ -2308,7 +2308,7 @@ List<Widget> groupFolderIconSection(
         child: Text(
           'Generate Group Folder Icon'.tr(),
           textAlign: TextAlign.center,
-          style: GoogleFonts.inter(
+          style: GoogleFonts.outfit(
             fontSize: 12 * sss,
             fontWeight: FontWeight.w500,
             color: Colors.white,

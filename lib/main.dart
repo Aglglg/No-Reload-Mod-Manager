@@ -1140,7 +1140,7 @@ class _MainViewState extends ConsumerState<MainView>
               ),
               content: Text(
                 "Please update to the latest version".tr(),
-                style: GoogleFonts.inter(
+                style: GoogleFonts.outfit(
                   color: Colors.yellow,
                   fontSize: 14 * ref.read(zoomScaleProvider),
                   fontWeight: FontWeight.w500,
@@ -1191,7 +1191,7 @@ class _MainViewState extends ConsumerState<MainView>
               ),
               content: Text(
                 message,
-                style: GoogleFonts.inter(
+                style: GoogleFonts.outfit(
                   color: Colors.yellow,
                   fontSize: 13 * ref.read(zoomScaleProvider),
                 ),
@@ -1499,7 +1499,7 @@ class _MainViewState extends ConsumerState<MainView>
                 alignment: Alignment.bottomCenter,
                 child: Text(
                   'Experimental Version',
-                  style: GoogleFonts.inter(
+                  style: GoogleFonts.outfit(
                     color: Colors.transparent,
                     fontSize: 10 * sss,
                     fontWeight: FontWeight.bold,
@@ -1551,7 +1551,7 @@ class _MainViewState extends ConsumerState<MainView>
                                   child: Text(
                                     'Settings',
                                     maxLines: 1,
-                                    style: GoogleFonts.inter(
+                                    style: GoogleFonts.outfit(
                                       color: const Color.fromARGB(
                                         175,
                                         255,
@@ -1715,7 +1715,7 @@ class _UpdateModDataSnackbarButtonState
             Expanded(
               child: Text(
                 'Do not forget to press Update Mod Data'.tr(),
-                style: GoogleFonts.inter(
+                style: GoogleFonts.outfit(
                   color: Colors.yellow,
                   fontStyle: FontStyle.normal,
                   fontWeight: FontWeight.w600,
@@ -1749,7 +1749,7 @@ class _UpdateModDataSnackbarButtonState
               },
               child: Text(
                 'Update Mod Data'.tr(),
-                style: GoogleFonts.inter(
+                style: GoogleFonts.outfit(
                   color: getAccentColor(ref),
                   fontWeight: FontWeight.w600,
                   fontSize: 14 * ref.read(zoomScaleProvider),
@@ -1994,7 +1994,7 @@ class _RandomTipsState extends ConsumerState<RandomTips>
                     onTap: _handleTap,
                     child: Text(
                       ref.watch(randomTipsProvider),
-                      style: GoogleFonts.inter(
+                      style: GoogleFonts.outfit(
                         color: const Color.fromARGB(200, 33, 149, 243),
                         fontSize: 11 * sss,
                         fontWeight: FontWeight.w500,

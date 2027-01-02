@@ -45,7 +45,7 @@ class ReplicatedContextMenu extends ConsumerWidget {
                 padding: EdgeInsets.all(10.0 * sss),
                 child: Text(
                   'Show (WuWa)'.tr(),
-                  style: GoogleFonts.inter(
+                  style: GoogleFonts.outfit(
                     color: Colors.white,
                     fontSize: 11 * sss,
                     fontWeight: FontWeight.w500,
@@ -74,7 +74,7 @@ class ReplicatedContextMenu extends ConsumerWidget {
                 padding: EdgeInsets.all(10.0 * sss),
                 child: Text(
                   'Show (Genshin)'.tr(),
-                  style: GoogleFonts.inter(
+                  style: GoogleFonts.outfit(
                     color: Colors.white,
                     fontSize: 11 * sss,
                     fontWeight: FontWeight.w500,
@@ -103,7 +103,7 @@ class ReplicatedContextMenu extends ConsumerWidget {
                 padding: EdgeInsets.all(10.0 * sss),
                 child: Text(
                   'Show (HSR)'.tr(),
-                  style: GoogleFonts.inter(
+                  style: GoogleFonts.outfit(
                     color: Colors.white,
                     fontSize: 11 * sss,
                     fontWeight: FontWeight.w500,
@@ -132,7 +132,7 @@ class ReplicatedContextMenu extends ConsumerWidget {
                 padding: EdgeInsets.all(10.0 * sss),
                 child: Text(
                   'Show (ZZZ)'.tr(),
-                  style: GoogleFonts.inter(
+                  style: GoogleFonts.outfit(
                     color: Colors.white,
                     fontSize: 11 * sss,
                     fontWeight: FontWeight.w500,
@@ -161,7 +161,7 @@ class ReplicatedContextMenu extends ConsumerWidget {
                 padding: EdgeInsets.all(10.0 * sss),
                 child: Text(
                   'Show (Endfield)'.tr(),
-                  style: GoogleFonts.inter(
+                  style: GoogleFonts.outfit(
                     color: Colors.white,
                     fontSize: 11 * sss,
                     fontWeight: FontWeight.w500,
@@ -178,7 +178,7 @@ class ReplicatedContextMenu extends ConsumerWidget {
                 padding: EdgeInsets.symmetric(horizontal: 10.0 * sss),
                 child: Text(
                   "${'Reset Position'.tr()} (Alt+T)",
-                  style: GoogleFonts.inter(
+                  style: GoogleFonts.outfit(
                     color: Colors.white,
                     fontSize: 11 * sss,
                     fontWeight: FontWeight.w500,
@@ -198,7 +198,7 @@ class ReplicatedContextMenu extends ConsumerWidget {
                 padding: EdgeInsets.symmetric(horizontal: 10.0 * sss),
                 child: Text(
                   'Hide'.tr(),
-                  style: GoogleFonts.inter(
+                  style: GoogleFonts.outfit(
                     color: Colors.white,
                     fontSize: 11 * sss,
                     fontWeight: FontWeight.w500,
@@ -215,7 +215,7 @@ class ReplicatedContextMenu extends ConsumerWidget {
                 padding: EdgeInsets.symmetric(horizontal: 10.0 * sss),
                 child: Text(
                   'Exit'.tr(),
-                  style: GoogleFonts.inter(
+                  style: GoogleFonts.outfit(
                     color: Colors.white,
                     fontSize: 11 * sss,
                     fontWeight: FontWeight.w500,

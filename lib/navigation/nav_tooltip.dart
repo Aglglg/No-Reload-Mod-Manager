@@ -8,8 +8,8 @@ import 'package:google_fonts/google_fonts.dart';
 enum TooltipSide { top, bottom, left, right }
 
 // Styles (sizes are for sss = 1, and get multiplied by it)
-const _blur = 12.0;
-const _background = Color.fromARGB(150, 0, 0, 0);
+const _blur = 10.0;
+const _background = Color.fromARGB(50, 0, 0, 0);
 const _borderColor = Color.fromARGB(50, 255, 255, 255);
 const _borderWidth = 1.5;
 const _radius = BorderRadius.all(Radius.circular(10));
@@ -20,7 +20,7 @@ const _arrowLength = 6.0;
 const _gap = 6.0; // between the arrow tip and the widget
 const _screenMargin = 8.0;
 const _fontSize = 11.0;
-final _textStyle = GoogleFonts.inter(
+final _textStyle = GoogleFonts.outfit(
   color: const Color.fromARGB(175, 255, 255, 255),
 );
 
@@ -161,7 +161,7 @@ class _NavTooltipState extends State<NavTooltip> {
       left: position.dx,
       top: position.dy,
       child: IgnorePointer(
-        child: buildBubble(_BubbleShape(side, arrowAt, sss), size, style),
+        child: buildBubble(_BubbleShape(side, arrowAt, sss), style),
       ),
     );
   }
@@ -171,6 +171,7 @@ class _NavTooltipState extends State<NavTooltip> {
       text: TextSpan(text: widget.message, style: style),
       textAlign: TextAlign.center,
       textDirection: Directionality.of(context),
+      locale: Localizations.maybeLocaleOf(context),
       textScaler: MediaQuery.textScalerOf(context),
     )..layout(maxWidth: _maxTextWidth * widget.sss);
 
@@ -205,7 +206,13 @@ class _NavTooltipState extends State<NavTooltip> {
     return value.clamp(margin, math.max(margin, end - margin));
   }
 
-  Widget buildBubble(_BubbleShape shape, Size size, TextStyle style) {
+  Widget buildBubble(_BubbleShape shape, TextStyle style) {
+    final padding =
+        _textPadding * shape.sss + _arrowSpace(shape.side, shape.sss);
+
+    // Only limit the width. The bubble grows to fit its text.
+    final maxWidth = _maxTextWidth * shape.sss + padding.horizontal;
+
     // t goes from 0 to 1 when the tooltip appears.
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: 1),
@@ -217,13 +224,11 @@ class _NavTooltipState extends State<NavTooltip> {
             child: ClipPath(
               clipper: ShapeBorderClipper(shape: shape), // blur only inside
               child: BackdropFilter(
+                blendMode: BlendMode.src,
                 filter: ImageFilter.blur(sigmaX: _blur * t, sigmaY: _blur * t),
                 child: Container(
-                  width: size.width,
-                  height: size.height,
-                  padding:
-                      _textPadding * shape.sss +
-                      _arrowSpace(shape.side, shape.sss),
+                  constraints: BoxConstraints(maxWidth: maxWidth),
+                  padding: padding,
                   decoration: ShapeDecoration(color: _background, shape: shape),
                   child: Opacity(
                     opacity: t,

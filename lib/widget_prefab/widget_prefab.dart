@@ -53,7 +53,7 @@ class StylizedTextField extends StatelessWidget {
       controller: controller,
       onChanged: onChanged,
       inputFormatters: inputFormatters,
-      style: GoogleFonts.inter(color: _white, fontSize: 13 * sss),
+      style: GoogleFonts.outfit(color: _white, fontSize: 13 * sss),
       decorationBuilder: buildDecoration,
     );
   }
@@ -64,19 +64,19 @@ class StylizedTextField extends StatelessWidget {
       suffixIcon: suffixIcon == null ? null : buildSuffixIcon(),
       labelText: labelText,
       floatingLabelBehavior: FloatingLabelBehavior.always,
-      labelStyle: GoogleFonts.inter(
+      labelStyle: GoogleFonts.outfit(
         color: const Color.fromARGB(175, 255, 255, 255),
         fontSize: 14 * sss,
         fontWeight: FontWeight.w500,
       ),
       hintText: hintText,
-      hintStyle: GoogleFonts.inter(
+      hintStyle: GoogleFonts.outfit(
         color: const Color.fromARGB(90, 255, 255, 255),
         fontSize: 13 * sss,
         fontWeight: FontWeight.w400,
       ),
       errorText: errorText,
-      errorStyle: GoogleFonts.inter(
+      errorStyle: GoogleFonts.outfit(
         color: Colors.red,
         fontSize: 11 * sss,
         fontWeight: FontWeight.w500,
@@ -160,7 +160,7 @@ class StylizedElevatedButton extends StatelessWidget {
         child: Text(
           title,
           textAlign: TextAlign.center,
-          style: GoogleFonts.inter(
+          style: GoogleFonts.outfit(
             fontSize: 13 * sss,
             fontWeight: FontWeight.w500,
             color: Colors.white,
@@ -230,7 +230,7 @@ class StylizedLabeledBox extends StatelessWidget {
         isDense: true,
         labelText: title,
         floatingLabelBehavior: FloatingLabelBehavior.always,
-        labelStyle: GoogleFonts.inter(
+        labelStyle: GoogleFonts.outfit(
           color: const Color.fromARGB(175, 255, 255, 255),
           fontSize: 14 * sss,
           fontWeight: FontWeight.w500,
@@ -379,7 +379,7 @@ class _StylizedDropdownState extends State<StylizedDropdown> {
     int alpha, [
     FontWeight weight = FontWeight.w400,
   ]) {
-    return GoogleFonts.inter(
+    return GoogleFonts.outfit(
       color: Color.fromARGB(alpha, 255, 255, 255),
       fontSize: size * widget.sss,
       fontWeight: weight,

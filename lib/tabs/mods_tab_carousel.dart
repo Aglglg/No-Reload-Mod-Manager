@@ -116,7 +116,7 @@
 //                   textAlign: TextAlign.center,
 //                   overflow: TextOverflow.ellipsis,
 //                   softWrap: false,
-//                   style: GoogleFonts.inter(
+//                   style: GoogleFonts.outfit(
 //                     color:
 //                         ref.watch(windowIsPinnedProvider)
 //                             ? getAccentColor(ref)
@@ -203,10 +203,10 @@
 //                   leading: Icon(Icons.search, size: 20 * sss),
 //                   hintText: getSearchBarHint(),
 //                   hintStyle: WidgetStatePropertyAll(
-//                     GoogleFonts.inter(fontSize: 13 * sss),
+//                     GoogleFonts.outfit(fontSize: 13 * sss),
 //                   ),
 //                   textStyle: WidgetStatePropertyAll(
-//                     GoogleFonts.inter(fontSize: 13 * sss),
+//                     GoogleFonts.outfit(fontSize: 13 * sss),
 //                   ),
 //                   shape: WidgetStatePropertyAll(
 //                     RoundedRectangleBorder(
@@ -365,7 +365,7 @@
 //                         content: Text(
 //                           'Max group reached (500 Groups). Unable to add more group.'
 //                               .tr(),
-//                           style: GoogleFonts.inter(
+//                           style: GoogleFonts.outfit(
 //                             color: Colors.yellow,
 //                             fontSize: 13 * sss,
 //                           ),
@@ -461,7 +461,7 @@
 //                                   content: Text(
 //                                     'Max group reached (500 Groups). Unable to add more group.'
 //                                         .tr(),
-//                                     style: GoogleFonts.inter(
+//                                     style: GoogleFonts.outfit(
 //                                       color: Colors.yellow,
 //                                       fontSize: 13 * sss,
 //                                     ),
@@ -566,7 +566,7 @@
 //                                         content: Text(
 //                                           'Auto group icon failed. No matching character hash.'
 //                                               .tr(),
-//                                           style: GoogleFonts.inter(
+//                                           style: GoogleFonts.outfit(
 //                                             color: Colors.yellow,
 //                                             fontSize: 13 * sss,
 //                                           ),
@@ -1054,7 +1054,7 @@
 //                         verticalOffset: 60 * sss,
 //                         message:
 //                             "${groupData.groupName}\n${p.basename(groupData.groupPath)}",
-//                         textStyle: GoogleFonts.inter(
+//                         textStyle: GoogleFonts.outfit(
 //                           color: Colors.black,
 //                           fontWeight: FontWeight.w500,
 //                           fontSize: 12 * sss,
@@ -1265,7 +1265,7 @@
 //               enabled: groupTextFieldEnabled,
 //               cursorColor: getAccentColor(ref),
 //               textAlign: TextAlign.center,
-//               style: GoogleFonts.inter(
+//               style: GoogleFonts.outfit(
 //                 color: Colors.white,
 //                 fontSize: 13 * sss,
 //                 fontWeight: FontWeight.w500,
@@ -1274,7 +1274,7 @@
 //                 isDense: true,
 //                 contentPadding: EdgeInsets.all(0),
 //                 hintText: "Group Name".tr(),
-//                 hintStyle: GoogleFonts.inter(
+//                 hintStyle: GoogleFonts.outfit(
 //                   color: const Color.fromARGB(90, 255, 255, 255),
 //                   fontSize: 13 * sss,
 //                   fontWeight: FontWeight.w500,

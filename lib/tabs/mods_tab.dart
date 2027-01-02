@@ -660,7 +660,7 @@ class _ModContainerState extends ConsumerState<ModContainer> {
                             ),
                             content: Text(
                               'Failed to disable mod'.tr(),
-                              style: GoogleFonts.inter(
+                              style: GoogleFonts.outfit(
                                 color: Colors.yellow,
                                 fontSize: 13 * ref.read(zoomScaleProvider),
                               ),
@@ -830,7 +830,7 @@ class _ModContainerState extends ConsumerState<ModContainer> {
                             ),
                             content: Text(
                               'Failed to enable mod'.tr(),
-                              style: GoogleFonts.inter(
+                              style: GoogleFonts.outfit(
                                 color: Colors.yellow,
                                 fontSize: 13 * ref.read(zoomScaleProvider),
                               ),
@@ -940,7 +940,7 @@ class _ModContainerState extends ConsumerState<ModContainer> {
                     message: p.basename(
                       widget.currentGroupData.modsInGroup[widget.index].modPath,
                     ),
-                    textStyle: GoogleFonts.inter(
+                    textStyle: GoogleFonts.outfit(
                       color: Colors.black,
                       fontWeight: FontWeight.w500,
                       fontSize: 12 * sss,
@@ -1093,7 +1093,7 @@ class _ModContainerState extends ConsumerState<ModContainer> {
                                           verticalOffset: 50 * sss,
                                           richMessage: TextSpan(
                                             text: "Mod uses namespaces".tr(),
-                                            style: GoogleFonts.inter(
+                                            style: GoogleFonts.outfit(
                                               color: Colors.black,
                                               fontWeight: FontWeight.w500,
                                               fontSize: 12 * sss,
@@ -1117,7 +1117,7 @@ class _ModContainerState extends ConsumerState<ModContainer> {
                                             text:
                                                 'Mod syntax errors were auto-fixed by earlier NRMM versions.'
                                                     .tr(),
-                                            style: GoogleFonts.inter(
+                                            style: GoogleFonts.outfit(
                                               color: Colors.black,
                                               fontWeight: FontWeight.w500,
                                               fontSize: 12 * sss,
@@ -1143,7 +1143,7 @@ class _ModContainerState extends ConsumerState<ModContainer> {
                                             text:
                                                 'Mod syntax errors are automatically removed.'
                                                     .tr(),
-                                            style: GoogleFonts.inter(
+                                            style: GoogleFonts.outfit(
                                               color: Colors.black,
                                               fontWeight: FontWeight.w500,
                                               fontSize: 12 * sss,
@@ -1167,7 +1167,7 @@ class _ModContainerState extends ConsumerState<ModContainer> {
                                             text:
                                                 'Mod is unoptimized and might slow down performance or even break other mods.'
                                                     .tr(),
-                                            style: GoogleFonts.inter(
+                                            style: GoogleFonts.outfit(
                                               color: Colors.black,
                                               fontWeight: FontWeight.w500,
                                               fontSize: 12 * sss,
@@ -1398,12 +1398,12 @@ class _ModContainerState extends ConsumerState<ModContainer> {
             enabled: modTextFieldEnabled,
             cursorColor: getAccentColor(ref),
             textAlign: TextAlign.center,
-            style: GoogleFonts.inter(color: Colors.white, fontSize: 12 * sss),
+            style: GoogleFonts.outfit(color: Colors.white, fontSize: 12 * sss),
             decoration: InputDecoration(
               isDense: true,
               contentPadding: EdgeInsets.all(0),
               hintText: "Mod Name".tr(),
-              hintStyle: GoogleFonts.inter(
+              hintStyle: GoogleFonts.outfit(
                 color: const Color.fromARGB(90, 255, 255, 255),
                 fontSize: 12 * sss,
               ),
@@ -1483,7 +1483,7 @@ class TabModsNotReady extends ConsumerWidget {
           Text(
             "Warning".tr(),
             textAlign: TextAlign.center,
-            style: GoogleFonts.inter(
+            style: GoogleFonts.outfit(
               color: Colors.white,
               fontWeight: FontWeight.w600,
               fontSize: 14 * sss,
@@ -1492,7 +1492,7 @@ class TabModsNotReady extends ConsumerWidget {
           Text(
             notReadyReason,
             textAlign: TextAlign.center,
-            style: GoogleFonts.inter(
+            style: GoogleFonts.outfit(
               color: Colors.white,
               fontWeight: FontWeight.w400,
               fontSize: 12 * sss,
@@ -1505,7 +1505,7 @@ class TabModsNotReady extends ConsumerWidget {
               Text(
                 "1. Go to Settings.".tr(),
                 // textAlign: TextAlign.center,
-                style: GoogleFonts.inter(
+                style: GoogleFonts.outfit(
                   color: Colors.white,
                   fontWeight: FontWeight.w400,
                   fontSize: 12 * sss,
@@ -1514,7 +1514,7 @@ class TabModsNotReady extends ConsumerWidget {
               Text(
                 "2. Make sure Mods Path is correct.".tr(),
                 // textAlign: TextAlign.center,
-                style: GoogleFonts.inter(
+                style: GoogleFonts.outfit(
                   color: Colors.white,
                   fontWeight: FontWeight.w400,
                   fontSize: 12 * sss,
@@ -1523,7 +1523,7 @@ class TabModsNotReady extends ConsumerWidget {
               Text(
                 "3. Press Update Mod Data button.".tr(),
                 // textAlign: TextAlign.center,
-                style: GoogleFonts.inter(
+                style: GoogleFonts.outfit(
                   color: Colors.white,
                   fontWeight: FontWeight.w400,
                   fontSize: 12 * sss,
@@ -1552,7 +1552,7 @@ class TabModsLoading extends ConsumerWidget {
             Text(
               "Loading mods".tr(),
               textAlign: TextAlign.center,
-              style: GoogleFonts.inter(
+              style: GoogleFonts.outfit(
                 color: Colors.white,
                 fontWeight: FontWeight.w400,
                 fontSize: 12 * sss,
