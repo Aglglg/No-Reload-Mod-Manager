@@ -52,6 +52,7 @@ import 'package:xinput_gamepad/xinput_gamepad.dart';
 import 'package:easy_localization/easy_localization.dart';
 
 void main(List<String> args) async {
+  fixGamepadMapping();
   unawaited(prewarmDll());
   findExternalCodeEditors();
   WidgetsFlutterBinding.ensureInitialized();

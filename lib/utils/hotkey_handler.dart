@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:bitsdojo_window/bitsdojo_window.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -217,3 +219,22 @@ final windowsGamepadCombos = {
     ControllerButton.RIGHT_THUMB,
   },
 };
+
+const xbox360LinuxMapping =
+    '030000005e0400008e02000000000000,Xbox 360,'
+    'a:b0,b:b1,x:b2,y:b3,'
+    'leftshoulder:b4,rightshoulder:b5,'
+    'back:b6,start:b7,guide:b8,'
+    'leftstick:b9,rightstick:b10,'
+    'leftx:a0,lefty:a1,rightx:a3,righty:a4,'
+    'lefttrigger:a2,righttrigger:a5,'
+    'dpup:h0.1,dpright:h0.2,dpdown:h0.4,dpleft:h0.8,'
+    'platform:Linux,';
+
+void fixGamepadMapping() {
+  if (!Platform.isLinux) return;
+  ControllerDatabase.loadSdlMappings(
+    xbox360LinuxMapping,
+    platform: GamepadPlatform.linux,
+  );
+}
